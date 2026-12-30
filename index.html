@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Пробный экран обучения ИИ профессиям</title>
+<title>AilaS, платформа AI профессии</title>
 <meta name="claude:search" content="Пробный экран мини приложения для обучения ИИ профессиям в карандашном стиле на белой бесконечной доске. Камера перелетает между экранами вслед за матовым шариком, переходы тканью и через шар, кнопки из жидкого стекла как в новом iPhone, список уроков с замками, ожившая учительница в покрывале, рисование карандашом и приближение двумя пальцами. Есть кнопка с голосовым инструктажем, раздел самопроверки по теории и кнопка добавления на экран телефона. Похоже на игровую обучающую платформу или Telegram Mini App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -304,6 +304,48 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 
 @media (max-height:640px){.fig{max-height:36vh}.name{font-size:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hello p{clip-path:none}}
+
+/* ---------- platform: panes, admin, closed access ---------- */
+#adm{flex:none;display:none;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+body.admin #adm{display:inline-flex}
+header .hb{display:flex;gap:8px;align-items:center}
+body.noaccess #mic,body.noaccess #bubble{display:none!important}
+.pane{position:fixed;z-index:13;left:8px;right:8px;top:calc(env(safe-area-inset-top) + var(--ft) + 10px);bottom:calc(env(safe-area-inset-bottom) + var(--fb) + 10px);max-width:560px;margin:0 auto;border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 20px 60px rgba(30,20,80,.22);display:flex;flex-direction:column;transform:translateY(calc(100% + 220px));transition:transform .55s cubic-bezier(.32,.72,0,1);touch-action:pan-y;-webkit-user-select:text;user-select:text;font-family:var(--sys)}
+.pane.on{transform:none}
+.pane .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 8px}
+.pane .ph b{font:800 18px/1.2 "Unbounded",sans-serif}
+.pane .pc{flex:1;overflow-y:auto;padding:4px 18px 28px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pane .x{flex:none;border:0;background:#f1f0f5;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px}
+.pane video{width:100%;max-height:56vh;border-radius:18px;background:#000;display:block;margin:6px 0 14px}
+.pane .txt{white-space:pre-wrap;font-size:15.5px;line-height:1.5;color:#2a2a30}
+.pane .soft{color:var(--soft)}
+.pane h4{font:800 16px "Unbounded",sans-serif;margin:18px 0 6px}
+.pane textarea,.pane input{width:100%;font:16px var(--sys);border:1px solid #dcdae4;border-radius:14px;padding:10px 12px;background:#fff;color:#111;margin-top:8px}
+.pane textarea{min-height:96px;resize:vertical}
+.tabs{display:flex;gap:6px;padding:0 18px 8px}
+.tabs button{flex:1;border:0;border-radius:999px;min-height:36px;background:#f1f0f5;font-weight:600;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--v);color:#fff}
+.it{border-bottom:.5px solid rgba(60,60,67,.18);padding:12px 0}
+.it .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.it .h b{font-weight:700;font-size:15px}
+.it small{color:var(--soft);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:0;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;background:#f1f0f5;color:#111}
+.chips button.on{background:var(--v);color:#fff}
+.mini{border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;background:var(--v);color:#fff;margin-top:10px}
+.mini.g{background:#f1f0f5;color:#111}
+.mini:disabled{opacity:.5}
+.sect{font:800 14px "Unbounded",sans-serif;margin:18px 0 2px;color:var(--v)}
+.closed{margin:20px 2px 10px;padding:26px 20px 22px;text-align:center;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.closed svg{width:68px;height:68px;margin:0 auto 8px;display:block}
+.closed h3{margin:4px 0 6px;font:800 20px/1.25 "Unbounded",sans-serif}
+.closed p{margin:0 0 16px;color:#3c3c43;font:400 15px/1.4 var(--sys)}
+.closed .btn{width:100%}
+#watch{margin-top:14px}
+#outside{position:fixed;z-index:14;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + var(--fb) + 96px);max-width:440px;margin:0 auto;padding:18px 18px 16px;border-radius:26px;background:rgba(255,255,255,.94);font:400 14.5px/1.4 var(--sys);color:#3c3c43;text-align:center}
+#outside b{display:block;font:800 17px/1.25 "Unbounded",sans-serif;color:#111;margin-bottom:6px}
+#outside p{margin:0 0 12px}
+#outside .btn{width:100%}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js" async onload="try{if(Telegram.WebApp.initData){document.documentElement.classList.remove('framed');Telegram.WebApp.ready();Telegram.WebApp.expand();if(window.playEnter&&!document.body.classList.contains('far'))playEnter()}}catch(_){}"></script>
 <meta property="og:title" content="AilaS, платформа AI профессии">
@@ -367,6 +409,7 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
    <div id="big" role="heading" aria-level="1"></div>
    <svg class="under" id="under" viewBox="0 0 300 22" aria-hidden="true"><path pathLength="1" d="M6 14c40-8 70 6 110-2s70-8 104 0 48 2 74-6"/></svg>
    <p class="sub" id="sub"></p>
+   <button class="lg tint btn" id="watch" hidden>Смотреть урок</button>
    <button class="lg btn next" id="nextLesson">Следующий урок</button>
   </div>
  </section>
@@ -377,7 +420,7 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
    <div class="card lg plate" id="card">
     <div class="pdraw tch" id="pdraw" aria-hidden="true"><svg viewBox="0 0 640 1137"><defs><mask id="pm" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="1137"><rect width="640" height="1137" fill="#000"/><path class="sc" pathLength="1" d="M-40 -30 L35 220 L110 -30 L185 220 L260 -30 L335 220 L410 -30 L485 220 L560 -30 L635 220"/><path class="sc" pathLength="1" d="M-40 160 L35 409 L110 160 L185 409 L260 160 L335 409 L410 160 L485 409 L560 160 L635 409"/><path class="sc" pathLength="1" d="M-40 349 L35 598 L110 349 L185 598 L260 349 L335 598 L410 349 L485 598 L560 349 L635 598"/><path class="sc" pathLength="1" d="M-40 538 L35 788 L110 538 L185 788 L260 538 L335 788 L410 538 L485 788 L560 538 L635 788"/><path class="sc" pathLength="1" d="M-40 728 L35 978 L110 728 L185 978 L260 728 L335 978 L410 728 L485 978 L560 728 L635 978"/><path class="sc" pathLength="1" d="M-40 918 L35 1167 L110 918 L185 1167 L260 918 L335 1167 L410 918 L485 1167 L560 918 L635 1167"/></mask></defs><image class="ghost" href="lines.jpg" width="640" height="1137"/><image href="lines.jpg" width="640" height="1137" mask="url(#pm)"/></svg><small id="pdTxt">рисунок 0 из 6</small></div>
     <video class="corner tch" id="vUgol" muted playsinline loop preload="none" src="v-ugol.mp4"></video>
-    <div class="tag">пример задания</div>
+    <div class="tag" id="taskTag">пример задания</div>
     <h3 id="taskTitle"></h3>
     <p id="taskText"></p>
     <div class="fmt"><span>текст</span><span>скриншот или файл</span><span>голосовое</span></div>
@@ -393,7 +436,7 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 <div id="portal" aria-hidden="true"></div><div id="portalWord" aria-hidden="true"></div>
 <div id="cloth" aria-hidden="true"><i></i><i></i><b>Уроки</b></div>
 
-<header><div class="logo"><i></i><span><b>AilaS</b><small>платформа AI профессии</small></span></div><button class="lg" id="inst" aria-label="Добавить на главный экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 8v6M9 11h6"/></svg>На экран</button></header>
+<header><div class="logo"><i></i><span><b>AilaS</b><small>платформа AI профессии</small></span></div><span class="hb"><button class="lg" id="adm">Панель</button><button class="lg" id="inst" aria-label="Добавить на главный экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 8v6M9 11h6"/></svg>На экран</button></span></header>
 <div class="hint" id="hint"></div>
 <div id="ok" aria-live="polite"></div>
 <div id="toast" role="status"></div>
@@ -408,6 +451,8 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 <div id="quiz" class="lg plate" role="dialog" aria-label="Самопроверка"><small>Знаю наверняка · пример вопроса</small><h3 id="qzT"></h3><p>Где ученица сдаёт задание к уроку?</p><button class="lg opt" data-ok="1">Прямо в мини апп: текстом, файлом или голосом</button><button class="lg opt">В личных сообщениях наставнице</button><button class="lg opt">По электронной почте</button><button class="close" id="qzClose">Закрыть</button></div>
 <div id="doneBg" aria-hidden="true"></div><div id="done" aria-hidden="true"></div>
 <div id="cert" class="lg plate" role="dialog" aria-label="Сертификат"><div class="paper"><div class="seal" aria-hidden="true"><b>AilaS<small>пройдено</small></b></div><div class="ct gold">Сертификат</div><div class="cn" id="certName">Амина</div><p class="cs">прошла практический модуль 1<br>на платформе AilaS</p><div class="cm"><div>№ <span id="certNo">0001</span><br><span id="certDate"></span></div><div class="sig">Марьям Макиева<small>автор обучения</small></div></div></div><p class="note">пример, платформа подставит настоящие имя, дату и номер</p><button class="lg tint btn" id="certOk">Сохранить и дальше</button></div>
+<div id="lpane" class="pane" role="dialog" aria-label="Урок"><div class="ph"><b id="lpT">Урок</b><button class="x" data-close>Закрыть</button></div><div class="pc" id="lpC"></div></div>
+<div id="apane" class="pane" role="dialog" aria-label="Панель наставницы"><div class="ph"><b>Панель наставницы</b><button class="x" data-close>Закрыть</button></div><div class="tabs" id="atabs"><button data-t="st" aria-pressed="true">Ученицы</button><button data-t="ls" aria-pressed="false">Уроки</button><button data-t="sb" aria-pressed="false">Задания</button></div><div class="pc" id="apC"></div></div>
 <nav class="lg" aria-label="Экраны"><span class="drop" id="drop"></span>
  <button data-go="0" aria-current="true"><span>Вход</span></button><button data-go="1"><span>Уроки</span></button><button data-go="2"><span>Урок</span></button><button data-go="3"><span>Задание</span></button>
 </nav>
@@ -557,7 +602,7 @@ function pinchStart(){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)
 addEventListener('pointerdown',e=>{
  P.x=e.clientX;P.y=e.clientY;P.on=true;
  if(!pencil&&!B.lock&&Math.hypot(P.x-B.x,P.y-B.y)<B.r+14){const dx=B.x-P.x,dy=B.y-P.y,n=Math.hypot(dx,dy)||1;B.vx+=dx/n*900+(Math.random()-.5)*300;B.vy+=dy/n*900-200;bump();return}
- if(e.target.closest('button,nav,.list'))return;
+ if(e.target.closest('button,nav,.list,.pane'))return;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){cur=null;pinchStart();return}
  if(ptrs.size>2)return;
@@ -592,7 +637,7 @@ function endPtr(e){
 }
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
 document.addEventListener('mouseleave',()=>{P.on=false});
-addEventListener('wheel',e=>{if(e.target.closest('.list'))return;e.preventDefault();if(V.fly)return;if(e.ctrlKey||e.deltaMode===1||Math.abs(e.deltaY)>=60&&e.deltaX===0)zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.012:.0016)),e.clientX,e.clientY);else{V.tx-=e.deltaX;V.ty-=e.deltaY;clampPan();applyView();V.moving=true}},{passive:false});
+addEventListener('wheel',e=>{if(e.target.closest('.list,.pane'))return;e.preventDefault();if(V.fly)return;if(e.ctrlKey||e.deltaMode===1||Math.abs(e.deltaY)>=60&&e.deltaX===0)zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.012:.0016)),e.clientX,e.clientY);else{V.tx-=e.deltaX;V.ty-=e.deltaY;clampPan();applyView();V.moving=true}},{passive:false});
 $('#home').onclick=goHome;
 const HINTS=['Сведи два пальца, чтобы увидеть всю доску','Нажми на урок, а на замочек тоже можно','Толкни буквы шариком или пальцем','Сдай задание и смотри, куда полетит слово'];
 $('#pencil').onclick=()=>{pencil=!pencil;$('#pencil').setAttribute('aria-pressed',pencil);document.body.classList.toggle('pencil',pencil);$('#hint').textContent=pencil?'Рисуй пальцем, карандаш можно отложить':HINTS[S.scene]};
@@ -658,7 +703,7 @@ function playVideos(){for(const [v,n,once] of VIDS){const on=!isFar&&S.scene===n
 /* ---------- scene 0: enter, the lesson draws itself ---------- */
 let enterT=null;
 let SEEN=false;try{SEEN=localStorage.getItem('ailas_seen')==='1';localStorage.setItem('ailas_seen','1')}catch(_){}
-function userName(){try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;const n=u&&(u.first_name||u.username);return n?String(n).slice(0,18):''}catch(_){return ''}}
+function userName(){if(typeof ME!=='undefined'&&ME&&ME.name)return String(ME.name).slice(0,18);try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;const n=u&&(u.first_name||u.username);return n?String(n).slice(0,18):''}catch(_){return ''}}
 function playEnter(){
  const s=$('#s0'),fig=$('#fig');const who=userName();$('#name').innerHTML=split(who||'Амина');$('#name').nextElementSibling.style.display=who?'none':'';
  if(who)$('#hi').textContent=SEEN?'С возвращением,':'Добро пожаловать,';
@@ -671,7 +716,7 @@ function playEnter(){
 }
 
 /* ---------- scene 1: lessons as a student sees them ---------- */
-const SECS=[
+let SECS=[
  {k:'pre',name:'Предобучение',items:[['ИИ профессии, какие есть и что подойдёт вам','видео'],['ИИ для блога, магазина и своего дела','видео'],['Почему ИИ выдаёт ерунду','видео'],['Лид магнит','видео'],['Урок про мышление','подкаст']]},
  {k:'th',name:'Теория · нулевой модуль',items:[['Какие нейросети нужны и где их скачать','технический урок'],['Установка приложений','технический урок'],['Обзор Claude','обзор'],['Обзор ChatGPT','обзор'],['Обзор экосистемы Google','обзор'],['Обзор Grok','обзор'],['Обзор Qwen','обзор'],['Обзор Kimi','обзор'],['Обзор ElevenLabs','обзор'],['Почему в России не стоит мучиться с Claude','видео'],['Бесплатный тариф и оплата из за рубежа для ElevenLabs','мини урок']]},
  {k:'qz',name:'Знаю наверняка',note:'проверь себя по теории',items:[['Какие нейросети нужны и где их скачать','самопроверка'],['Обзоры Claude и ChatGPT','самопроверка'],['Экосистема Google','самопроверка'],['Большой тест по нулевому модулю','итоговая проверка']]},
@@ -680,6 +725,7 @@ const SECS=[
 ];
 const ICON={open:'<svg viewBox="0 0 24 24" fill="none" stroke="#6f4dff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
 function access(sec,i){
+ if(REAL){const it=sec.items[i];return[!!it.open,it.why||'']}
  if(sec.k==='pre'||sec.k==='th')return[true,''];
  if(sec.k==='qz')return i<3?[true,'']:[false,'Откроется, когда пройдёшь три теста'];
  if(S.mode==='pre')return[false,'Откроется в полном обучении'];
@@ -693,7 +739,7 @@ function buildList(){
 $('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;
  if(r.classList.contains('lock')){r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');toast(r.dataset.why);return}
  const sec=SECS[+r.dataset.s],it=sec.items[+r.dataset.i];
- if(sec.k==='qz'){openQuiz(it[0]);return}S.pick={eye:sec.name,name:it[0].replace(/^Урок \d+\. /,''),sub:it[1]};go(2)});
+ if(sec.k==='qz'&&!REAL){openQuiz(it[0]);return}S.pick={eye:sec.name,name:it[0].replace(/^Урок \d+\. /,''),sub:it[1],id:it.id};go(2)});
 $$('#seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#seg').classList.toggle('right',S.mode==='full');buildList();$$('#list .n').forEach((n,i)=>{n.style.animationDelay=(i*.08)+'s';n.classList.add('blink')})});
 async function enterLessons(){
  buildList();const h=$('#lt');h.classList.remove('show');
@@ -837,7 +883,7 @@ $$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
 
 /* ---------- sheets ---------- */
 function openSheet(el){$('#veil').classList.add('on');el.classList.add('on')}
-function closeSheets(){$('#veil').classList.remove('on');$('#sheet').classList.remove('on');$('#quiz').classList.remove('on');$('#cert').classList.remove('on')}
+function closeSheets(){$('#veil').classList.remove('on');$('#sheet').classList.remove('on');$('#quiz').classList.remove('on');$('#cert').classList.remove('on');$$('.pane').forEach(p=>p.classList.remove('on'));$$('.pane video').forEach(v=>{try{v.pause()}catch(_){}})}
 $('#veil').onclick=closeSheets;$('#certOk').onclick=closeSheets;$('#sheetOk').onclick=closeSheets;$('#qzClose').onclick=closeSheets;
 function homeSheet(kind){const t=$('#sheetTxt'),ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(kind==='added')t.textContent='AilaS уже есть у тебя на главном экране. Открывай обучение оттуда в одно касание.';
@@ -891,6 +937,188 @@ function start(d){
  size();ballLook();jumpTo(S.scene);
  document.fonts.load('900 100px Unbounded').catch(()=>{}).then(()=>document.fonts.ready).then(()=>{show(S.scene);requestAnimationFrame(t=>{last=t;frame(t)})});
 }
+/* ---------- platform: real data from AilaS server ---------- */
+var REAL=false,ACC=false,ME=null,SUBS=[],CONTACT='',AD=null,AT='st',SESSION='';
+try{SESSION=localStorage.getItem('ailas_session')||''}catch(_){}
+const API='https://gihmmltajamjstqfcoin.supabase.co/functions/v1/ailas-api';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TGD=()=>{try{return(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(_){return''}};
+async function api(action,extra){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(TGD()?{action,initData:TGD()}:{action,session:SESSION},extra||{}))});const j=await r.json().catch(()=>({error:'net'}));if(!r.ok||j.error)throw Object.assign(new Error(j.error||'err'),{data:j});return j}
+function openPane(el){$('#veil').classList.add('on');el.classList.add('on')}
+$$('.pane [data-close]').forEach(b=>b.onclick=closeSheets);
+const flatOpen=()=>SECS.flatMap(s=>s.items.filter(x=>x.open).map(x=>({s,x})));
+const pickOf=o=>({eye:o.s.name,name:o.x[0].replace(/^Урок \d+\. /,''),sub:o.x[1],id:o.x.id});
+const LOCK='<svg viewBox="0 0 64 64" fill="none" stroke="#6f4dff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="28" width="36" height="28" rx="7" fill="rgba(111,77,255,.10)"/><path d="M21 28v-7a11 11 0 0 1 22 0v7"/><circle cx="32" cy="41" r="3.2" fill="#6f4dff"/><path d="M32 44v5"/></svg>';
+
+/* the list: a big lock at the end for people without access */
+const _buildList=buildList;
+buildList=function(){_buildList();if(REAL&&!ACC)$('#list').insertAdjacentHTML('beforeend',`<div class="closed lg plate">${LOCK}<h3>Доступ пока закрыт</h3><p>Чтобы получить доступ к урокам, напишите Макиевой.</p><button class="lg tint btn" id="contactBtn">Написать Макиевой</button></div>`)};
+$('#list').addEventListener('click',e=>{if(!e.target.closest('#contactBtn'))return;
+ const tg=window.Telegram&&Telegram.WebApp;
+ if(CONTACT&&tg&&tg.openTelegramLink)tg.openTelegramLink('https://t.me/'+CONTACT);else toast('Напишите Макиевой в Телеграме')});
+
+/* lesson screen: watch button and next open lesson */
+const _buildTitle=buildTitle;
+buildTitle=function(){
+ if(REAL&&!S.pick){const fl=flatOpen();const first=fl[0]||(SECS[0]&&SECS[0].items[0]?{s:SECS[0],x:SECS[0].items[0]}:null);if(first)S.pick=pickOf(first)}
+ _buildTitle();
+ const it=REAL&&S.pick&&S.pick.id?SECS.flatMap(s=>s.items).find(x=>x.id===S.pick.id):null;
+ $('#watch').hidden=!(it&&it.open);
+};
+const _next=$('#nextLesson').onclick;
+$('#nextLesson').onclick=async()=>{
+ if(!REAL)return _next();
+ const fl=flatOpen();if(!fl.length){toast('Уроки откроются, когда Макиева даст доступ');return}
+ const i=fl.findIndex(o=>S.pick&&o.x.id===S.pick.id);const o=fl[(i+1)%fl.length];
+ if(!RM.matches){big.classList.add('out');[...big.querySelectorAll('.g')].forEach((g,k)=>g.style.animationDelay=(k*.03)+'s');await wait(620)}
+ S.pick=pickOf(o);L=[];buildTitle();
+};
+$('#watch').onclick=()=>{if(S.pick&&S.pick.id)openLesson(S.pick.id)};
+
+async function openLesson(id){
+ const C=$('#lpC');$('#lpT').textContent='Урок';C.innerHTML='<p class="txt soft">Открываю урок…</p>';openPane($('#lpane'));
+ try{
+  const {lesson:l}=await api('lesson',{id});$('#lpT').textContent=l.title;
+  let h=l.video?`<video src="${esc(l.video)}" controls playsinline preload="metadata"></video>`:'<p class="txt soft">Видео этого урока скоро появится здесь.</p>';
+  if(l.body)h+=`<div class="txt">${esc(l.body)}</div>`;
+  if(l.task){
+   const mine=SUBS.filter(x=>x.lesson_id===l.id);
+   h+=`<h4>Задание</h4><div class="txt">${esc(l.task)}</div>`;
+   h+=mine.map(x=>`<div class="it"><small>Твой ответ</small><div class="txt">${esc(x.answer)}</div>${x.feedback?`<small>Ответ Макиевой</small><div class="txt">${esc(x.feedback)}</div>`:'<small>Ждёт проверки</small>'}</div>`).join('');
+   if(!mine.some(x=>x.status==='accepted'))h+=`<textarea id="ans" placeholder="Напиши ответ здесь"></textarea><button class="mini" id="ansSend">Сдать задание</button>`;
+  }
+  C.innerHTML=h;
+  const sb=$('#ansSend');if(sb)sb.onclick=async()=>{const a=$('#ans').value.trim();if(!a){toast('Сначала напиши ответ');return}sb.disabled=true;
+   try{const r=await api('submit',{lesson_id:l.id,answer:a});SUBS.push(r.sub);hap('ok');toast('Задание отправлено');openLesson(id)}catch(_){toast('Не получилось отправить');sb.disabled=false}};
+ }catch(_){C.innerHTML='<p class="txt">Этот урок пока закрыт.</p>'}
+}
+
+/* task screen: real tasks only */
+const _fillTask=fillTask;
+fillTask=function(){
+ if(!REAL)return _fillTask();
+ $('#taskTag').textContent='задание';
+ const withTask=flatOpen().filter(o=>o.x.has_task);
+ const todo=withTask.find(o=>!SUBS.some(x=>x.lesson_id===o.x.id&&x.status==='accepted'));
+ const btn=$('#send');
+ if(!ACC){typeIn($('#taskTitle'),'Задания пока закрыты');$('#taskText').textContent='Они откроются, когда Макиева даст доступ к обучению.';btn.hidden=true;return}
+ if(!withTask.length){typeIn($('#taskTitle'),'Задания скоро появятся');$('#taskText').textContent='Они откроются вместе с уроками практики.';btn.hidden=true;return}
+ if(!todo){typeIn($('#taskTitle'),'Все задания сданы');$('#taskText').textContent='Новые появятся вместе со следующими уроками.';btn.hidden=true;return}
+ typeIn($('#taskTitle'),todo.x[0]);$('#taskText').textContent='Открой урок, посмотри видео и сдай задание прямо там. Можно текстом.';btn.hidden=false;btn.textContent='Открыть задание';btn.onclick=()=>openLesson(todo.x.id);
+};
+
+/* ---------- admin panel ---------- */
+$('#adm').onclick=()=>{openPane($('#apane'));loadAdmin()};
+$$('#atabs button').forEach(b=>b.onclick=()=>{AT=b.dataset.t;$$('#atabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAdmin()});
+async function loadAdmin(){if(!AD)$('#apC').innerHTML='<p class="txt soft">Загружаю…</p>';try{AD=await api('admin_data');drawAdmin()}catch(_){$('#apC').innerHTML='<p class="txt">Не получилось открыть панель. Закройте и откройте приложение.</p>'}}
+const LV={none:'Нет доступа',pre:'Предобучение',full:'Полное',blocked:'Закрыт'};
+const fdt=v=>v?new Date(v).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+let invLevel='full',editId=null;
+function drawAdmin(){
+ const C=$('#apC');if(!AD)return;let h='';
+ if(AT==='st'){
+  h+=`<div class="it"><div class="h"><b>Добавить ученицу по нику</b></div><small>Когда она зайдёт в приложение, доступ откроется сам.</small><input id="invU" placeholder="@ник в Телеграме" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="chips">${['full','pre'].map(l=>`<button data-il="${l}" class="${invLevel===l?'on':''}">${LV[l]}</button>`).join('')}</div><button class="mini" data-a="invite">Добавить</button></div>`;
+  if(AD.invites.length)h+=`<div class="sect">Ждут входа</div>`+AD.invites.map(v=>`<div class="it"><div class="h"><b>@${esc(v.username)}</b><small>${LV[v.level]}</small></div><div class="chips"><button data-a="uninvite" data-u="${esc(v.username)}">Убрать</button></div></div>`).join('');
+  h+=`<div class="sect">Кто заходил</div>`;
+  h+=AD.students.length?AD.students.map(st=>`<div class="it"><div class="h"><b>${esc([st.first_name,st.last_name].filter(Boolean).join(' ')||'Без имени')}</b><small>${st.username?'@'+esc(st.username):''}</small></div><small>заходила ${fdt(st.last_seen)}</small>${st.is_admin?'<div class="chips"><button class="on">Наставница</button></div>':`<div class="chips">${['none','pre','full','blocked'].map(l=>`<button data-a="lvl" data-id="${st.tg_id}" data-l="${l}" class="${st.level===l?'on':''}">${LV[l]}</button>`).join('')}</div>`}</div>`).join(''):'<p class="txt soft">Пока никто не заходил.</p>';
+ }
+ if(AT==='ls'){
+  h+='<p class="txt soft" style="font-size:13.5px">«Открыт» значит урок готов и его видят ученицы со своим доступом. Видео до 50 МБ, формат mp4 или mov.</p>';
+  for(const k of AD.order){const ls=AD.lessons.filter(l=>l.section===k);if(!ls.length)continue;
+   h+=`<div class="sect">${esc(ls[0].section_title)}</div>`;
+   h+=ls.map(l=>`<div class="it"><div class="h"><b>${esc(l.title)}</b><small>${l.video_url?'видео есть':'без видео'}</small></div>
+    <div class="chips"><button data-a="ready" data-id="${l.id}" class="${l.ready?'on':''}">${l.ready?'Открыт':'Скоро'}</button><button data-a="minl" data-id="${l.id}" data-l="pre" class="${l.min_level==='pre'?'on':''}">Предобучение</button><button data-a="minl" data-id="${l.id}" data-l="full" class="${l.min_level==='full'?'on':''}">Полное</button></div>
+    <div class="chips"><button data-a="up" data-id="${l.id}">${l.video_url?'Заменить видео':'Загрузить видео'}</button><button data-a="edit" data-id="${l.id}">Текст и задание</button></div>
+    ${editId===l.id?`<input id="eT" value="${esc(l.title)}"><textarea id="eB" placeholder="Текст урока">${esc(l.body||'')}</textarea><textarea id="eK" placeholder="Задание к уроку, если оно есть">${esc(l.task||'')}</textarea><button class="mini" data-a="save" data-id="${l.id}">Сохранить</button>`:''}</div>`).join('');
+  }
+ }
+ if(AT==='sb'){
+  const nm=id=>{const st=AD.students.find(x=>String(x.tg_id)===String(id));return st?([st.first_name,st.last_name].filter(Boolean).join(' ')||'@'+st.username):'Ученица'};
+  const lt=id=>{const l=AD.lessons.find(x=>x.id===id);return l?l.title:'Урок'};
+  h+=AD.subs.length?AD.subs.map(x=>`<div class="it"><div class="h"><b>${esc(nm(x.tg_id))}</b><small>${fdt(x.created_at)}</small></div><small>${esc(lt(x.lesson_id))} · ${x.status==='accepted'?'принято':x.status==='redo'?'на доработке':'ждёт проверки'}</small><div class="txt" style="margin-top:6px">${esc(x.answer)}</div><textarea id="fb${x.id}" placeholder="Ваш ответ ученице">${esc(x.feedback||'')}</textarea><div class="chips"><button data-a="fb" data-id="${x.id}" data-s="accepted">Принять</button><button data-a="fb" data-id="${x.id}" data-s="redo">На доработку</button></div></div>`).join(''):'<p class="txt soft">Заданий пока не присылали.</p>';
+ }
+ C.innerHTML=h;
+}
+const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='video/mp4,video/quicktime,.mp4,.mov';fileIn.style.display='none';document.body.appendChild(fileIn);
+let upId=null;fileIn.onchange=()=>{const f=fileIn.files[0];fileIn.value='';if(f&&upId)upVideo(upId,f)};
+function upVideo(id,file){
+ if(file.size>50*1024*1024){toast('Видео больше 50 МБ, пришлите его мне в чат');return}
+ api('admin_upload_url',{id,type:file.type||'video/mp4'}).then(({url,path})=>new Promise((res,rej)=>{
+  const fd=new FormData();fd.append('cacheControl','3600');fd.append('',file);
+  const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('x-upsert','false');
+  x.upload.onprogress=e=>{if(e.lengthComputable)toast('Загружаю видео '+Math.round(e.loaded/e.total*100)+'%')};
+  x.onload=()=>x.status<300?res(path):rej(new Error(x.status));x.onerror=()=>rej(new Error('net'));x.send(fd);
+ })).then(path=>api('admin_set_video',{id,path})).then(()=>{hap('ok');toast('Видео загружено');loadAdmin();refresh()}).catch(()=>toast('Не получилось загрузить видео'));
+}
+$('#apC').addEventListener('click',async e=>{
+ const il=e.target.closest('[data-il]');if(il){invLevel=il.dataset.il;drawAdmin();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=+b.dataset.id;
+ try{
+  if(a==='invite'){const u=$('#invU').value.trim();if(!u){toast('Впишите ник');return}await api('admin_invite',{username:u,level:invLevel});toast('Добавлено')}
+  if(a==='uninvite')await api('admin_uninvite',{username:b.dataset.u});
+  if(a==='lvl')await api('admin_set_level',{tg_id:b.dataset.id,level:b.dataset.l});
+  if(a==='ready'){const l=AD.lessons.find(x=>x.id===id);await api('admin_lesson',{id,ready:!l.ready})}
+  if(a==='minl')await api('admin_lesson',{id,min_level:b.dataset.l});
+  if(a==='up'){upId=id;fileIn.click();return}
+  if(a==='edit'){editId=editId===id?null:id;drawAdmin();return}
+  if(a==='save'){await api('admin_lesson',{id,title:$('#eT').value.trim()||undefined,body:$('#eB').value,task:$('#eK').value});editId=null;toast('Сохранено')}
+  if(a==='fb')await api('admin_feedback',{id,status:b.dataset.s,feedback:$('#fb'+id).value});
+  hap('light');await loadAdmin();refresh();
+ }catch(err){toast(err.message==='bad_username'?'Проверьте ник':'Не получилось, попробуйте ещё раз')}
+});
+
+/* ---------- start: ask the server who opened the app ---------- */
+function applyMe(d){
+ ME=d.me;CONTACT=d.contact||'';SUBS=d.subs||[];REAL=true;
+ ACC=!!(ME.admin||ME.level==='pre'||ME.level==='full');
+ SECS=d.sections.map(s=>({k:s.k,name:s.name,items:s.items.map(x=>Object.assign([x.title,x.kind||''],x))}));
+ document.body.classList.toggle('admin',!!ME.admin);document.body.classList.toggle('noaccess',!ACC);
+ $('#seg').style.display='none';
+ const open=flatOpen().length;
+ $('.lhead p').textContent=ME.admin?'вы видите всё как наставница':ACC?`открыто уроков ${open}`:'программа обучения';
+ S.done=Math.min(SUBS.filter(x=>x.status==='accepted').length,6);
+ if(ME.name){$('#certName').textContent=ME.name}
+ const cn=$('#cert .note');if(cn)cn.style.display='none';
+}
+async function refresh(){try{applyMe(await api('me'));if(S.scene===1)buildList();if(S.scene===2)$('#watch').hidden=!(S.pick&&flatOpen().some(o=>o.x.id===S.pick.id));if(S.scene===3){buildMap();fillTask()}}catch(_){}}
+/* login in Safari or from a home-screen shortcut: once, confirmed inside Telegram */
+const BOTAPP='https://t.me/ai_professii_makieva_bot/ailas';
+function loginCard(){
+ let o=$('#outside');if(!o){o=document.createElement('div');o.id='outside';o.className='lg plate';document.body.appendChild(o)}
+ o.innerHTML='<b>Вход в AilaS</b><p>Войдите один раз через Телеграм, дальше платформа будет открываться сразу.</p><button class="lg tint btn" id="tgLogin">Войти через Телеграм</button>';
+ $('#tgLogin').onclick=startLogin;
+}
+let pollT=null;
+async function startLogin(){
+ try{const {code}=await api('login_start');try{localStorage.setItem('ailas_code',code)}catch(_){}
+  $('#outside').innerHTML='<b>Подтвердите вход в Телеграме</b><p>Откроется AilaS в Телеграме, нажмите там «Да, войти» и вернитесь сюда.</p><button class="lg btn" id="tgAgain">Открыть Телеграм ещё раз</button>';
+  $('#tgAgain').onclick=()=>{location.href=BOTAPP+'?startapp=login_'+code};
+  location.href=BOTAPP+'?startapp=login_'+code;pollLogin();
+ }catch(_){toast('Не получилось, попробуйте ещё раз')}
+}
+async function pollLogin(){
+ clearTimeout(pollT);let code='';try{code=localStorage.getItem('ailas_code')||''}catch(_){}if(!code)return;
+ try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'login_poll',code})});const j=await r.json();
+  if(j.session){SESSION=j.session;try{localStorage.setItem('ailas_session',SESSION);localStorage.removeItem('ailas_code')}catch(_){}const o=$('#outside');if(o)o.remove();await refresh();if(S.scene===2)buildTitle();if(S.scene===0)playEnter();return}
+  if(j.error){try{localStorage.removeItem('ailas_code')}catch(_){}loginCard();return}
+ }catch(_){}
+ pollT=setTimeout(pollLogin,2500);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!TGD()&&!SESSION)pollLogin()});
+function confirmBrowser(code){
+ const o=document.createElement('div');o.id='outside';o.className='lg plate';
+ o.innerHTML='<b>Войти в AilaS в браузере?</b><p>Это нужно, чтобы платформа открывалась с ярлыка на экране. Нажимайте, только если вход начали вы сами.</p><button class="lg tint btn" id="lcYes">Да, войти</button><button class="lg btn" id="lcNo" style="margin-top:8px">Нет</button>';
+ document.body.appendChild(o);
+ $('#lcNo').onclick=()=>o.remove();
+ $('#lcYes').onclick=async()=>{try{await api('login_confirm',{code});o.innerHTML='<b>Готово</b><p>Вернитесь в браузер или на ярлык, платформа уже открывается там.</p>';hap('ok');setTimeout(()=>o.remove(),4000)}catch(_){o.innerHTML='<b>Ссылка для входа устарела</b><p>Нажмите «Войти через Телеграм» в браузере ещё раз.</p>';setTimeout(()=>o.remove(),4000)}};
+}
+(async()=>{
+ for(let i=0;i<40&&!TGD();i++)await wait(100);
+ if(TGD()){try{const d=await api('me');applyMe(d);if(S.scene===1)buildList();if(S.scene===3){buildMap();fillTask()}if(S.scene===2)buildTitle();if(d.login)confirmBrowser(d.login)}catch(_){}return}
+ if(SESSION){try{applyMe(await api('me'));if(S.scene===1)buildList();if(S.scene===3){buildMap();fillTask()}if(S.scene===2)buildTitle();if(S.scene===0)playEnter();return}catch(e){SESSION='';try{localStorage.removeItem('ailas_session')}catch(_){}}}
+ let code='';try{code=localStorage.getItem('ailas_code')||''}catch(_){}
+ loginCard();if(code)pollLogin();
+})();
 window.claude?.hot?.snapshot(()=>({scene:S.scene,done:S.done,level:S.level,lesson:S.lesson,mode:S.mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
