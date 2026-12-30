@@ -786,6 +786,7 @@ async function viaCloth(n,word){
  w.animate([{opacity:0,letterSpacing:'.4em',filter:'blur(10px)'},{opacity:1,letterSpacing:'0em',filter:'blur(0)'}],{duration:450,fill:'forwards',easing:'ease-out'});
  jumpTo(n);await wait(520);
  const f={duration:950,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'};
+ sfx('swoosh',.6);
  w.animate([{opacity:1},{opacity:0,transform:'scale(1.4)',filter:'blur(8px)'}],{duration:500,fill:'forwards'});
  a.animate([{transform:'translateX(0)'},{transform:'translateX(-130%) translateY(-10%) rotate(-14deg) skewX(10deg)',filter:'blur(6px)'}],f);
  await b.animate([{transform:'translateX(0)'},{transform:'translateX(130%) translateY(8%) rotate(12deg) skewX(-10deg)',filter:'blur(6px)'}],f).finished;
@@ -804,7 +805,7 @@ async function viaBall(n,word){
 }
 let going=false;
 async function go(n){
- if(!(going||n===S.scene&&!isFar)&&(n===1||n===3)&&!isFar&&!RM.matches)sfx('swoosh',.7);
+ if(!(going||n===S.scene&&!isFar)&&n===3&&!isFar&&!RM.matches)sfx('swoosh',.7);
  if(going||n===S.scene&&!isFar)return;going=true;const from=S.scene;
  if(isFar||RM.matches){await flyTo(n);}
  else if(n===1)await viaCloth(n,'Уроки');
