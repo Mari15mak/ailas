@@ -35,7 +35,7 @@ Get the reference with `git show 540f2b1:index.html`. Every item below is in tha
 - Title letters with the teacher video inside (`buildTitle`), «внутри букв я рассказываю урок» stays.
 
 ## Task (scene «Задание»)
-- Ball flies to centre, grows into a portal (`viaBall`), long whoosh s-vzhuh-zadanie at .5 when growing and again at .38 when shrinking back.
+- Ball flies to centre, grows into a portal (`viaBall`), long whoosh s-vzhuh-zadanie at .2 when growing and again at .15 when shrinking back (she asked for quieter, 30 Dec 20:06).
 - «Сдать задание»: `hap('ok')`, s-progress (her soft pop) at .8, `progDraw()` pencil drawing of the teacher fills in 6 bands, map node in gold, only toast «Открылся урок 2 практики».
 - Module done: white haze, «Модуль пройден» in Unbounded 900 with gold1 texture, thin stroke, soft sheen, `hap('win')`, old ding s-reward at .8 (she chose to keep the ding), then pencil certificate with gold seal.
 
