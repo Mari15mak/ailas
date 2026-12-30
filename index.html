@@ -742,7 +742,7 @@ function buildList(){
 $('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;
  if(r.classList.contains('lock')){r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');toast(r.dataset.why);return}
  const sec=SECS[+r.dataset.s],it=sec.items[+r.dataset.i];
- if(sec.k==='qz'&&!REAL){openQuiz(it[0]);return}S.pick={eye:sec.name,name:it[0].replace(/^Урок \d+\. /,''),sub:it[1],id:it.id};go(2)});
+ if(sec.k==='qz'){openQuiz(it[0]);return}S.pick={eye:sec.name,name:it[0].replace(/^Урок \d+\. /,''),sub:it[1],id:it.id};go(2)});
 $$('#seg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;$$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#seg').classList.toggle('right',S.mode==='full');buildList();$$('#list .n').forEach((n,i)=>{n.style.animationDelay=(i*.08)+'s';n.classList.add('blink')})});
 async function enterLessons(){
  buildList();const h=$('#lt');h.classList.remove('show');
@@ -814,6 +814,7 @@ addEventListener('pointerdown',acWake,true);addEventListener('touchstart',acWake
 function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward'&&k!=='progress')return;
  if(AC&&BUF[k]){if(AC.state!=='running')AC.resume().catch(()=>{});const src=AC.createBufferSource(),gn=AC.createGain();src.buffer=BUF[k];gn.gain.value=v;src.connect(gn);gn.connect(AC.destination);src.start(0);return}
  const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
+let lastBall=0;function ballHit(v){let k;do{k=1+Math.floor(Math.random()*5)}while(k===lastBall);lastBall=k;sfx('ball'+k,v);hap('soft')}
 function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='nav')h.selectionChanged();else if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:t==='nav'?4:t==='soft'?3:8)}catch(_){}}
 function progDraw(){const sc=$$('#pdraw .sc');sc.forEach((p,i)=>p.classList.toggle('on',i<S.done));$('#pdTxt').textContent=S.done>=TASKS.length?'рисунок готов':`рисунок ${S.done} из ${TASKS.length}`;$('#pdTxt').classList.toggle('gold',S.done>=TASKS.length);const c=$('#card');if(S.done>=TASKS.length){setTimeout(()=>{c.classList.add('drawn');const v=$('#vUgol');v.play&&v.play().catch(()=>{})},1700)}else c.classList.remove('drawn')}
 async function moduleDone(){if(RM.matches){openCert();return}const d=$('#done'),bg=$('#doneBg'),ink=$('#ink');d.textContent='Модуль пройден';bg.classList.add('on');await wait(450);ink.classList.add('over');await form(d);ink.classList.remove('over');d.classList.add('show');hap('win');sfx('reward',.8);await wait(2000);d.classList.remove('show','tilt');bg.classList.remove('on');openCert()}
