@@ -346,9 +346,10 @@ body.noaccess #mic,body.noaccess #bubble{display:none!important}
 #outside b{display:block;font:800 17px/1.25 "Unbounded",sans-serif;color:#111;margin-bottom:6px}
 #outside p{margin:0 0 12px}
 #outside .btn{width:100%}
+html.tgfs .scene{padding-top:calc(var(--top) + 8px)}
 html.tgfs{--ft:calc(var(--tg-content-safe-area-inset-top,0px) + max(0px,calc(var(--tg-safe-area-inset-top,0px) - env(safe-area-inset-top))));--fb:max(0px,calc(var(--tg-safe-area-inset-bottom,0px) - env(safe-area-inset-bottom)))}
 </style>
-<script src="https://telegram.org/js/telegram-web-app.js" async onload="try{if(Telegram.WebApp.initData){document.documentElement.classList.remove('framed');Telegram.WebApp.ready();Telegram.WebApp.expand();var T=Telegram.WebApp,R=document.documentElement;if(T.requestFullscreen&&T.isVersionAtLeast&&T.isVersionAtLeast('8.0')&&/^(ios|android)$/.test(T.platform)){R.classList.add('tgfs');T.onEvent('fullscreenFailed',function(){R.classList.remove('tgfs')});T.onEvent('fullscreenChanged',function(){R.classList.toggle('tgfs',!!T.isFullscreen);dispatchEvent(new Event('resize'))});T.requestFullscreen()}if(window.playEnter&&!document.body.classList.contains('far'))playEnter()}}catch(_){}"></script>
+<script src="https://telegram.org/js/telegram-web-app.js" async onload="try{if(Telegram.WebApp.initData){document.documentElement.classList.remove('framed');Telegram.WebApp.ready();Telegram.WebApp.expand();var T=Telegram.WebApp,R=document.documentElement;try{T.disableVerticalSwipes&&T.disableVerticalSwipes()}catch(_){};if(T.requestFullscreen&&T.isVersionAtLeast&&T.isVersionAtLeast('8.0')&&/^(ios|android)$/.test(T.platform)){R.classList.add('tgfs');T.onEvent('fullscreenFailed',function(){R.classList.remove('tgfs')});T.onEvent('fullscreenChanged',function(){R.classList.toggle('tgfs',!!T.isFullscreen);dispatchEvent(new Event('resize'))});T.requestFullscreen()}if(window.playEnter&&!document.body.classList.contains('far'))playEnter()}}catch(_){}"></script>
 <meta property="og:title" content="AilaS, платформа AI профессии">
 <meta property="og:description" content="Уроки, задания и твой путь шаг за шагом">
 <meta property="og:image" content="https://mari15mak.github.io/ailas/preview.jpg">
@@ -704,7 +705,8 @@ function playVideos(){for(const [v,n,once] of VIDS){const on=!isFar&&S.scene===n
 /* ---------- scene 0: enter, the lesson draws itself ---------- */
 let enterT=null;
 let SEEN=false;try{SEEN=localStorage.getItem('ailas_seen')==='1';localStorage.setItem('ailas_seen','1')}catch(_){}
-function userName(){if(typeof ME!=='undefined'&&ME&&ME.name)return String(ME.name).slice(0,18);try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;const n=u&&(u.first_name||u.username);return n?String(n).slice(0,18):''}catch(_){return ''}}
+function cleanName(n){return String(n||'').split(/[|/•·,]/)[0].trim().slice(0,18)}
+function userName(){if(typeof ME!=='undefined'&&ME&&ME.name)return cleanName(ME.name);try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;const n=u&&(u.first_name||u.username);return n?cleanName(n):''}catch(_){return ''}}
 function playEnter(){
  const s=$('#s0'),fig=$('#fig');const who=userName();$('#name').innerHTML=split(who||'Амина');$('#name').nextElementSibling.style.display=who?'none':'';
  if(who)$('#hi').textContent=SEEN?'С возвращением,':'Добро пожаловать,';
@@ -1003,7 +1005,7 @@ async function openLesson(id){
 }
 
 /* task screen: real tasks only */
-const _fillTask=fillTask;
+const _fillTask=fillTask,_send=$('#send').onclick;
 fillTask=function(){
  if(!REAL)return _fillTask();
  $('#taskTag').textContent='задание';
@@ -1011,6 +1013,7 @@ fillTask=function(){
  const todo=withTask.find(o=>!SUBS.some(x=>x.lesson_id===o.x.id&&x.status==='accepted'));
  const btn=$('#send');
  if(!ACC){typeIn($('#taskTitle'),'Задания пока закрыты');$('#taskText').textContent='Они откроются, когда Макиева даст доступ к обучению.';btn.hidden=true;return}
+ if(!withTask.length&&ME&&ME.admin){btn.hidden=false;btn.onclick=_send;$('#taskTag').textContent='пример задания';return _fillTask()}
  if(!withTask.length){typeIn($('#taskTitle'),'Задания скоро появятся');$('#taskText').textContent='Они откроются вместе с уроками практики.';btn.hidden=true;return}
  if(!todo){typeIn($('#taskTitle'),'Все задания сданы');$('#taskText').textContent='Новые появятся вместе со следующими уроками.';btn.hidden=true;return}
  typeIn($('#taskTitle'),todo.x[0]);$('#taskText').textContent='Открой урок, посмотри видео и сдай задание прямо там. Можно текстом.';btn.hidden=false;btn.textContent='Открыть задание';btn.onclick=()=>openLesson(todo.x.id);
@@ -1086,7 +1089,7 @@ function applyMe(d){
  const open=flatOpen().length;
  $('.lhead p').textContent=ME.admin?'вы видите всё как наставница':ACC?`открыто уроков ${open}`:'программа обучения';
  S.done=Math.min(SUBS.filter(x=>x.status==='accepted').length,6);
- if(ME.name){$('#certName').textContent=ME.name}
+ if(ME.name){$('#certName').textContent=cleanName(ME.name)}
  const cn=$('#cert .note');if(cn)cn.style.display='none';
 }
 async function refresh(){try{applyMe(await api('me'));if(S.scene===1)buildList();if(S.scene===2)$('#watch').hidden=!(S.pick&&flatOpen().some(o=>o.x.id===S.pick.id));if(S.scene===3){buildMap();fillTask()}}catch(_){}}
