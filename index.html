@@ -598,7 +598,7 @@ $('#pencil').onclick=()=>{pencil=!pencil;$('#pencil').setAttribute('aria-pressed
 
 /* liquid glass press: squish and follow the finger */
 let pressed=null;
-addEventListener('pointerdown',e=>{const b=e.target.closest('.lg');if(!b||b.tagName==='NAV'||b.classList.contains('plate'))return;pressed={b,x:e.clientX,y:e.clientY};b.classList.add('press');hap('light')},true);
+addEventListener('pointerdown',e=>{const b=e.target.closest('.lg');if(!b||b.tagName==='NAV'||b.classList.contains('plate'))return;pressed={b,x:e.clientX,y:e.clientY};b.classList.add('press');hap('light');sfx('tap',.55)},true);
 addEventListener('pointermove',e=>{if(!pressed)return;const dx=Math.max(-8,Math.min(8,(e.clientX-pressed.x)*.2)),dy=Math.max(-6,Math.min(6,(e.clientY-pressed.y)*.2));pressed.b.style.setProperty('--dx',dx+'px');pressed.b.style.setProperty('--dy',dy+'px')},true);
 const unpress=()=>{if(!pressed)return;const b=pressed.b;b.classList.remove('press');b.style.setProperty('--dx','0px');b.style.setProperty('--dy','0px');pressed=null};
 addEventListener('pointerup',unpress,true);addEventListener('pointercancel',unpress,true);
@@ -747,9 +747,11 @@ function fillTask(){
  else{typeIn($('#taskTitle'),TASKS[S.done][0]);$('#taskText').textContent=TASKS[S.done][1];$('#send').textContent='Сдать задание'}
 }
 let busy=false;
+const SFX={};['tap','swoosh','reward'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
+function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward')return;const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
 function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:8)}catch(_){}}
 function progDraw(){const sc=$$('#pdraw .sc');sc.forEach((p,i)=>p.classList.toggle('on',i<S.done));$('#pdTxt').textContent=S.done>=TASKS.length?'рисунок готов':`рисунок ${S.done} из ${TASKS.length}`;$('#pdTxt').classList.toggle('gold',S.done>=TASKS.length);const c=$('#card');if(S.done>=TASKS.length){setTimeout(()=>{c.classList.add('drawn');const v=$('#vUgol');v.play&&v.play().catch(()=>{})},1700)}else c.classList.remove('drawn')}
-async function moduleDone(){if(RM.matches){openCert();return}const d=$('#done'),bg=$('#doneBg'),ink=$('#ink');d.textContent='Модуль пройден';bg.classList.add('on');await wait(450);ink.classList.add('over');await form(d);ink.classList.remove('over');d.classList.add('show');hap('win');await wait(2000);d.classList.remove('show','tilt');bg.classList.remove('on');openCert()}
+async function moduleDone(){if(RM.matches){openCert();return}const d=$('#done'),bg=$('#doneBg'),ink=$('#ink');d.textContent='Модуль пройден';bg.classList.add('on');await wait(450);ink.classList.add('over');await form(d);ink.classList.remove('over');d.classList.add('show');hap('win');sfx('reward',.8);await wait(2000);d.classList.remove('show','tilt');bg.classList.remove('on');openCert()}
 addEventListener('deviceorientation',e=>{const d=$('#done');if(!d.classList.contains('show')&&!d.classList.contains('tilt'))return;if(e.gamma==null)return;d.classList.add('tilt');d.style.setProperty('--shx',(Math.max(-40,Math.min(40,e.gamma))*4)+'%')});
 function openCert(){const t=new Date();$('#certDate').textContent=t.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});openSheet($('#cert'))}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
@@ -761,7 +763,7 @@ $('#send').onclick=async()=>{
  await wait(RM.matches?300:1100);
  const node=$$('#mapSvg .node')[S.done].querySelector('circle:not(.ring)').getBoundingClientRect();
  if(!RM.matches){const pr=dust(ok,node.left+node.width/2,node.top+node.height/2);ok.classList.remove('show');await pr}else ok.classList.remove('show');
- S.done++;S.level=Math.min(S.level+1,6);buildMap(S.done-2);drawWorldMap();hap('ok');progDraw();
+ S.done++;S.level=Math.min(S.level+1,6);buildMap(S.done-2);drawWorldMap();hap('ok');sfx('reward',.6);progDraw();
  if(S.done>1){const sg=$$('#mapSvg .seg2')[S.done-2];void sg.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>sg.classList.add('on')))}
  ballLook();bump();B.vy-=380;
  if(S.done>=TASKS.length){await wait(1200);await moduleDone()}else if(S.done===1)toast('Открылся урок 2 практики');
@@ -795,6 +797,7 @@ async function viaBall(n,word){
 }
 let going=false;
 async function go(n){
+ if(!(going||n===S.scene&&!isFar))sfx('swoosh',.7);
  if(going||n===S.scene&&!isFar)return;going=true;const from=S.scene;
  if(isFar||RM.matches){await flyTo(n);}
  else if(n===1)await viaCloth(n,'Уроки');
