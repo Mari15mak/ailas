@@ -304,7 +304,7 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 @media (max-height:640px){.fig{max-height:36vh}.name{font-size:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hello p{clip-path:none}}
 </style>
-<script src="https://telegram.org/js/telegram-web-app.js" async onload="try{if(Telegram.WebApp.initData){document.documentElement.classList.remove('framed');Telegram.WebApp.ready();Telegram.WebApp.expand()}}catch(_){}"></script>
+<script src="https://telegram.org/js/telegram-web-app.js" async onload="try{if(Telegram.WebApp.initData){document.documentElement.classList.remove('framed');Telegram.WebApp.ready();Telegram.WebApp.expand();if(window.playEnter&&!document.body.classList.contains('far'))playEnter()}}catch(_){}"></script>
 <meta property="og:title" content="AilaS, платформа AI профессии">
 <meta property="og:description" content="Уроки, задания и твой путь шаг за шагом">
 <meta property="og:image" content="https://mari15mak.github.io/ailas/preview.jpg">
@@ -651,8 +651,11 @@ function playVideos(){for(const [v,n,once] of VIDS){const on=!isFar&&S.scene===n
 
 /* ---------- scene 0: enter, the lesson draws itself ---------- */
 let enterT=null;
+let SEEN=false;try{SEEN=localStorage.getItem('ailas_seen')==='1';localStorage.setItem('ailas_seen','1')}catch(_){}
+function userName(){try{const u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;const n=u&&(u.first_name||u.username);return n?String(n).slice(0,18):''}catch(_){return ''}}
 function playEnter(){
- const s=$('#s0'),fig=$('#fig');$('#name').innerHTML=split('Амина');
+ const s=$('#s0'),fig=$('#fig');const who=userName();$('#name').innerHTML=split(who||'Амина');$('#name').nextElementSibling.style.display=who?'none':'';
+ if(who)$('#hi').textContent=SEEN?'С возвращением,':'Добро пожаловать,';
  $$('#name .g').forEach((g,i)=>{g.classList.add('in');g.style.animationDelay=(.5+i*.07)+'s'});
  const hi=$('#hi');hi.classList.remove('go');void hi.offsetWidth;hi.classList.add('go');
  fig.classList.remove('live');$('#vVhod').pause();$('#vVhod').currentTime=0;
