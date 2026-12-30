@@ -309,6 +309,9 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 <meta property="og:description" content="Уроки, задания и твой путь шаг за шагом">
 <meta property="og:image" content="https://mari15mak.github.io/ailas/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="AilaS">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -400,7 +403,7 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 <audio id="golos" src="golos.mp3" preload="auto"></audio>
 <div id="spot" aria-hidden="true"></div>
 <div id="veil"></div>
-<div id="sheet" class="lg plate" role="dialog" aria-label="Добавить на главный экран"><div class="appico"><i></i></div><h3>AilaS на экране телефона</h3><p>В настоящей мини апп эта кнопка откроет окно «Добавить на главный экран». Появится иконка, как у обычного приложения, и обучение будет открываться в одно касание, без поиска в Телеграме.</p><button class="lg tint btn" id="sheetOk">Понятно</button></div>
+<div id="sheet" class="lg plate" role="dialog" aria-label="Добавить на главный экран"><div class="appico"><i></i></div><h3>AilaS на экране телефона</h3><p id="sheetTxt">В настоящей мини апп эта кнопка откроет окно «Добавить на главный экран». Появится иконка, как у обычного приложения, и обучение будет открываться в одно касание, без поиска в Телеграме.</p><button class="lg tint btn" id="sheetOk">Понятно</button></div>
 <div id="quiz" class="lg plate" role="dialog" aria-label="Самопроверка"><small>Знаю наверняка · пример вопроса</small><h3 id="qzT"></h3><p>Где ученица сдаёт задание к уроку?</p><button class="lg opt" data-ok="1">Прямо в мини апп: текстом, файлом или голосом</button><button class="lg opt">В личных сообщениях наставнице</button><button class="lg opt">По электронной почте</button><button class="close" id="qzClose">Закрыть</button></div>
 <div id="doneBg" aria-hidden="true"></div><div id="done" aria-hidden="true"></div>
 <div id="cert" class="lg plate" role="dialog" aria-label="Сертификат"><div class="paper"><div class="seal" aria-hidden="true"><b>AilaS<small>пройдено</small></b></div><div class="ct gold">Сертификат</div><div class="cn" id="certName">Амина</div><p class="cs">прошла практический модуль 1<br>на платформе AilaS</p><div class="cm"><div>№ <span id="certNo">0001</span><br><span id="certDate"></span></div><div class="sig">Марьям Макиева<small>автор обучения</small></div></div></div><p class="note">пример, платформа подставит настоящие имя, дату и номер</p><button class="lg tint btn" id="certOk">Сохранить и дальше</button></div>
@@ -814,7 +817,17 @@ $$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
 function openSheet(el){$('#veil').classList.add('on');el.classList.add('on')}
 function closeSheets(){$('#veil').classList.remove('on');$('#sheet').classList.remove('on');$('#quiz').classList.remove('on');$('#cert').classList.remove('on')}
 $('#veil').onclick=closeSheets;$('#certOk').onclick=closeSheets;$('#sheetOk').onclick=closeSheets;$('#qzClose').onclick=closeSheets;
-$('#inst').onclick=()=>{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.addToHomeScreen){try{tg.addToHomeScreen();return}catch(_){}}openSheet($('#sheet'))};
+function homeSheet(kind){const t=$('#sheetTxt'),ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(kind==='added')t.textContent='AilaS уже есть у тебя на главном экране. Открывай обучение оттуда в одно касание.';
+ else if(kind==='tg')t.textContent=ios?'На айфоне и айпаде Телеграм пока не всегда даёт добавить приложение на экран. Открой меню с тремя точками вверху справа и найди «Добавить на главный экран». Если такого пункта нет, закрепи чат с ботом вверху списка, так приложение тоже будет под рукой.':'Открой меню с тремя точками вверху справа и выбери «Добавить на главный экран». Появится значок AilaS, как у обычного приложения.';
+ else t.textContent=ios?'Нажми «Поделиться» в Safari и выбери «На экран Домой». Появится значок AilaS, как у обычного приложения.':'Открой меню браузера и выбери «Добавить на главный экран». Появится значок AilaS, как у обычного приложения.';
+ openSheet($('#sheet'))}
+$('#inst').onclick=()=>{hap('light');const tg=window.Telegram&&window.Telegram.WebApp;
+ if(!(tg&&tg.initData)){homeSheet('web');return}
+ let done=false;const fall=setTimeout(()=>{if(!done)homeSheet('tg')},1800);
+ const go=()=>{try{tg.onEvent&&tg.onEvent('homeScreenAdded',()=>{done=true;clearTimeout(fall);closeSheets();toast('AilaS теперь на главном экране');hap('ok')});tg.addToHomeScreen();done=true;clearTimeout(fall)}catch(_){done=true;clearTimeout(fall);homeSheet('tg')}};
+ if(tg.checkHomeScreenStatus){try{tg.checkHomeScreenStatus(st=>{done=true;clearTimeout(fall);if(st==='added')homeSheet('added');else if(st==='unsupported'||st==='unknown')homeSheet('tg');else go()});return}catch(_){}}
+ if(tg.addToHomeScreen)go();else{done=true;clearTimeout(fall);homeSheet('tg')}};
 function openQuiz(name){$('#qzT').textContent=name;$$('#quiz .opt').forEach(o=>o.classList.remove('ok','no'));openSheet($('#quiz'))}
 $$('#quiz .opt').forEach(o=>o.onclick=()=>{if(o.dataset.ok){o.classList.add('ok');toast('Верно, так и есть');setTimeout(closeSheets,1200)}else{o.classList.remove('no');void o.offsetWidth;o.classList.add('no');toast('Почти, попробуй ещё')}});
 
