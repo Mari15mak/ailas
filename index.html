@@ -444,7 +444,7 @@ function stepBall(dt){
   if(B.x>r){B.x=r;B.vx=-Math.abs(B.vx)*.82;hit=true}
   if(B.y<t){B.y=t;B.vy=Math.abs(B.vy)*.82;hit=true}
   if(B.y>b){B.y=b;B.vy=-Math.abs(B.vy)*.82;hit=true}
-  if(hit){B.ang=Math.atan2(B.vy,B.vx);const sp2=Math.hypot(B.vx,B.vy),now=performance.now();if(sp2>260&&now-(B.lastHit||0)>140&&!B.lock){B.lastHit=now;sfx('ball',Math.min(.9,.25+sp2/1500))}}
+  if(hit){B.ang=Math.atan2(B.vy,B.vx);const sp2=Math.hypot(B.vx,B.vy),now=performance.now();if(sp2>260&&now-(B.lastHit||0)>140&&!B.lock){B.lastHit=now;ballHit(Math.min(.9,.25+sp2/1500))}}
  }
  B.rot+=B.vx*dt/B.r;
  ballEl.style.transform=`translate(${B.x-B.r}px,${B.y-B.r}px)`;
@@ -753,7 +753,8 @@ function fillTask(){
  else{typeIn($('#taskTitle'),TASKS[S.done][0]);$('#taskText').textContent=TASKS[S.done][1];$('#send').textContent='Сдать задание'}
 }
 let busy=false;
-const SFX={};['nav-down','nav-up','swoosh','reward','ball'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
+const SFX={};['nav-down','nav-up','swoosh','reward','ball1','ball2','ball3','ball4','ball5'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
+let lastBall=0;function ballHit(v){let k;do{k=1+Math.floor(Math.random()*5)}while(k===lastBall);lastBall=k;sfx('ball'+k,v)}
 function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward')return;const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
 function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='nav')h.selectionChanged();else if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:t==='nav'?4:8)}catch(_){}}
 function progDraw(){const sc=$$('#pdraw .sc');sc.forEach((p,i)=>p.classList.toggle('on',i<S.done));$('#pdTxt').textContent=S.done>=TASKS.length?'рисунок готов':`рисунок ${S.done} из ${TASKS.length}`;$('#pdTxt').classList.toggle('gold',S.done>=TASKS.length);const c=$('#card');if(S.done>=TASKS.length){setTimeout(()=>{c.classList.add('drawn');const v=$('#vUgol');v.play&&v.play().catch(()=>{})},1700)}else c.classList.remove('drawn')}
