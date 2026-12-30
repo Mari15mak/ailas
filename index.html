@@ -753,9 +753,18 @@ function fillTask(){
  else{typeIn($('#taskTitle'),TASKS[S.done][0]);$('#taskText').textContent=TASKS[S.done][1];$('#send').textContent='Сдать задание'}
 }
 let busy=false;
-const SFX={};['nav-down','nav-up','vzhuh-uroki','vzhuh-zadanie','reward','progress','ball1','ball2','ball3','ball4','ball5'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
-let lastBall=0;function ballHit(v){let k;do{k=1+Math.floor(Math.random()*5)}while(k===lastBall);lastBall=k;sfx('ball'+k,v);hap('soft')}
-function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward'&&k!=='progress')return;const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
+const SFXK=['nav-down','nav-up','vzhuh-uroki','vzhuh-zadanie','reward','progress','ball1','ball2','ball3','ball4','ball5'];
+/* Web Audio: sounds decoded once and started instantly, no delay on tap */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+const AC=(()=>{try{return new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(_){return null}})();
+const BUF={},SFX={};
+SFXK.forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a;
+ if(AC)fetch('s-'+k+'.mp3').then(r=>r.arrayBuffer()).then(ab=>new Promise((ok,no)=>{const pr=AC.decodeAudioData(ab,ok,no);if(pr&&pr.then)pr.then(ok,no)})).then(b=>{BUF[k]=b}).catch(()=>{})});
+const acWake=()=>{if(AC&&AC.state!=='running'){AC.resume().catch(()=>{});try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(_){}}};
+addEventListener('pointerdown',acWake,true);addEventListener('touchstart',acWake,{capture:true,passive:true});
+function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward'&&k!=='progress')return;
+ if(AC&&BUF[k]){if(AC.state!=='running')AC.resume().catch(()=>{});const src=AC.createBufferSource(),gn=AC.createGain();src.buffer=BUF[k];gn.gain.value=v;src.connect(gn);gn.connect(AC.destination);src.start(0);return}
+ const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
 function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='nav')h.selectionChanged();else if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:t==='nav'?4:t==='soft'?3:8)}catch(_){}}
 function progDraw(){const sc=$$('#pdraw .sc');sc.forEach((p,i)=>p.classList.toggle('on',i<S.done));$('#pdTxt').textContent=S.done>=TASKS.length?'рисунок готов':`рисунок ${S.done} из ${TASKS.length}`;$('#pdTxt').classList.toggle('gold',S.done>=TASKS.length);const c=$('#card');if(S.done>=TASKS.length){setTimeout(()=>{c.classList.add('drawn');const v=$('#vUgol');v.play&&v.play().catch(()=>{})},1700)}else c.classList.remove('drawn')}
 async function moduleDone(){if(RM.matches){openCert();return}const d=$('#done'),bg=$('#doneBg'),ink=$('#ink');d.textContent='Модуль пройден';bg.classList.add('on');await wait(450);ink.classList.add('over');await form(d);ink.classList.remove('over');d.classList.add('show');hap('win');sfx('reward',.8);await wait(2000);d.classList.remove('show','tilt');bg.classList.remove('on');openCert()}
@@ -784,29 +793,28 @@ async function viaCloth(n,word){
  a.animate([{transform:'translateX(-105%) skewY(4deg)'},{transform:'translateX(0) skewY(0)'}],o);
  await b.animate([{transform:'translateX(105%) skewY(-4deg)'},{transform:'translateX(0) skewY(0)'}],o).finished;
  w.animate([{opacity:0,letterSpacing:'.4em',filter:'blur(10px)'},{opacity:1,letterSpacing:'0em',filter:'blur(0)'}],{duration:450,fill:'forwards',easing:'ease-out'});
- jumpTo(n);await wait(520);
+ jumpTo(n);await wait(440);sfx('vzhuh-uroki',.6);await wait(80);
  const f={duration:950,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'};
- sfx('vzhuh-uroki',.75);
  w.animate([{opacity:1},{opacity:0,transform:'scale(1.4)',filter:'blur(8px)'}],{duration:500,fill:'forwards'});
  a.animate([{transform:'translateX(0)'},{transform:'translateX(-130%) translateY(-10%) rotate(-14deg) skewX(10deg)',filter:'blur(6px)'}],f);
  await b.animate([{transform:'translateX(0)'},{transform:'translateX(130%) translateY(8%) rotate(12deg) skewX(-10deg)',filter:'blur(6px)'}],f).finished;
  c.style.display='none';
 }
 async function viaBall(n,word){
- const p=$('#portal'),pw=$('#portalWord');B.lock={x:W/2,y:H/2};await wait(450);
+ const p=$('#portal'),pw=$('#portalWord');B.lock={x:W/2,y:H/2};await wait(450);sfx('vzhuh-zadanie',.5);
  p.style.display='block';p.style.width=p.style.height=B.r*2+'px';p.style.transform=`translate(${B.x-B.r}px,${B.y-B.r}px)`;ballEl.style.opacity=0;shEl.style.opacity=0;
  const k=Math.hypot(W,H)/B.r*1.1;
  await p.animate([{transform:`translate(${B.x-B.r}px,${B.y-B.r}px) scale(1)`},{transform:`translate(${B.x-B.r}px,${B.y-B.r}px) scale(${k})`}],{duration:650,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).finished;
  pw.innerHTML=split(word);pw.style.opacity=1;$$('#portalWord .g').forEach((g,i)=>{g.style.animationDelay=(i*.05)+'s';g.style.setProperty('--fx',(i%2?1:-1)+'em')});
  jumpTo(n);await wait(700);
  pw.animate([{opacity:1},{opacity:0,filter:'blur(6px)'}],{duration:350,fill:'forwards'});
+ sfx('vzhuh-zadanie',.38);
  await p.animate([{transform:`translate(${B.x-B.r}px,${B.y-B.r}px) scale(${k})`},{transform:`translate(${B.x-B.r}px,${B.y-B.r}px) scale(1)`}],{duration:650,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).finished;
  ballEl.style.opacity=1;shEl.style.opacity=1;p.style.display='none';pw.style.opacity=0;pw.innerHTML='';B.lock=null;B.vy=-420;bump();
 }
 let going=false;
 async function go(n){
- if(!(going||n===S.scene&&!isFar)&&n===3&&!isFar&&!RM.matches)sfx('vzhuh-zadanie',.75);
- if(going||n===S.scene&&!isFar)return;going=true;const from=S.scene;
+  if(going||n===S.scene&&!isFar)return;going=true;const from=S.scene;
  if(isFar||RM.matches){await flyTo(n);}
  else if(n===1)await viaCloth(n,'Уроки');
  else if(n===3)await viaBall(n,'Задание');
