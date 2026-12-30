@@ -753,9 +753,9 @@ function fillTask(){
  else{typeIn($('#taskTitle'),TASKS[S.done][0]);$('#taskText').textContent=TASKS[S.done][1];$('#send').textContent='Сдать задание'}
 }
 let busy=false;
-const SFX={};['nav-down','nav-up','vzhuh-uroki','vzhuh-zadanie','reward','ball1','ball2','ball3','ball4','ball5'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
+const SFX={};['nav-down','nav-up','vzhuh-uroki','vzhuh-zadanie','reward','progress','ball1','ball2','ball3','ball4','ball5'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
 let lastBall=0;function ballHit(v){let k;do{k=1+Math.floor(Math.random()*5)}while(k===lastBall);lastBall=k;sfx('ball'+k,v);hap('soft')}
-function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward')return;const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
+function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward'&&k!=='progress')return;const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
 function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='nav')h.selectionChanged();else if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:t==='nav'?4:t==='soft'?3:8)}catch(_){}}
 function progDraw(){const sc=$$('#pdraw .sc');sc.forEach((p,i)=>p.classList.toggle('on',i<S.done));$('#pdTxt').textContent=S.done>=TASKS.length?'рисунок готов':`рисунок ${S.done} из ${TASKS.length}`;$('#pdTxt').classList.toggle('gold',S.done>=TASKS.length);const c=$('#card');if(S.done>=TASKS.length){setTimeout(()=>{c.classList.add('drawn');const v=$('#vUgol');v.play&&v.play().catch(()=>{})},1700)}else c.classList.remove('drawn')}
 async function moduleDone(){if(RM.matches){openCert();return}const d=$('#done'),bg=$('#doneBg'),ink=$('#ink');d.textContent='Модуль пройден';bg.classList.add('on');await wait(450);ink.classList.add('over');await form(d);ink.classList.remove('over');d.classList.add('show');hap('win');sfx('reward',.8);await wait(2000);d.classList.remove('show','tilt');bg.classList.remove('on');openCert()}
@@ -770,7 +770,7 @@ $('#send').onclick=async()=>{
  await wait(RM.matches?300:1100);
  const node=$$('#mapSvg .node')[S.done].querySelector('circle:not(.ring)').getBoundingClientRect();
  if(!RM.matches){const pr=dust(ok,node.left+node.width/2,node.top+node.height/2);ok.classList.remove('show');await pr}else ok.classList.remove('show');
- S.done++;S.level=Math.min(S.level+1,6);buildMap(S.done-2);drawWorldMap();hap('ok');sfx('reward',.6);progDraw();
+ S.done++;S.level=Math.min(S.level+1,6);buildMap(S.done-2);drawWorldMap();hap('ok');sfx('progress',.8);progDraw();
  if(S.done>1){const sg=$$('#mapSvg .seg2')[S.done-2];void sg.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>sg.classList.add('on')))}
  ballLook();bump();B.vy-=380;
  if(S.done>=TASKS.length){await wait(1200);await moduleDone()}else if(S.done===1)toast('Открылся урок 2 практики');
