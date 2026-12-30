@@ -448,10 +448,6 @@ function tourFrame(now) {
   cue('full', t, () => { spot(null); tap('#seg button[data-mode="full"]'); });
   cue('prac', t, () => { const sec = secBy('Практика'), L = q('#list'); if (sec && L) { L.scrollBy({ top: sec.getBoundingClientRect().top - L.getBoundingClientRect().top - 12, behavior: 'smooth' }); setTimeout(() => spot(sec.querySelector('.sech')), 700); } });
   cue('task', t, () => { spot(null); tap('nav button[data-go="3"]'); });
-  const fm = qa('#card .fmt span');
-  cue('f1', t, () => spot(fm[0]));
-  cue('f2', t, () => spot(fm[1]));
-  cue('f3', t, () => spot(fm[2]));
   cue('send', t, () => { spot(null); tap('#send'); });
   cue('fb', t, () => { const e = q('#toast'); if (e) { e.textContent = 'Марьям оставила отзыв: молодец, так держать!'; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 1600); } });
   cue('grow', t, () => spot(q('#pdTxt')));
