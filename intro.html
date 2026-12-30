@@ -63,7 +63,13 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none}
 .rest #again{opacity:1;pointer-events:auto}
 #go{position:fixed;left:50%;top:50%;right:auto;bottom:auto;width:auto;height:56px;padding:0 24px 0 18px;display:flex;gap:10px;align-items:center;font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;color:#1f1e24;
  margin:-28px 0 0;translate:-50% 0;background:rgba(255,255,255,.35);animation:gopulse 2.4s ease-in-out infinite}
-#go svg{width:20px;height:20px;color:#5a22a8}
+#go svg{width:20px;height:20px;color:#5a22a8;flex:none}
+#go{height:auto;min-height:56px;width:min(86vw,340px);margin:0;translate:-50% -50%;padding:10px 20px 10px 18px;line-height:1.22;text-align:left;white-space:normal}
+#goSub{position:fixed;left:0;right:0;top:calc(50% + 58px);text-align:center;opacity:0;pointer-events:none;transition:opacity .6s;font:500 14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;color:#5b5a63;padding:0 24px}
+#goSub p{margin:0 0 14px}
+#goSub p,#ctaNow{text-shadow:0 0 6px #fff,0 0 3px #fff,0 0 1px #fff}
+#ctaNow{color:#5a22a8;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.wait #goSub{opacity:1;pointer-events:auto}
 .wait #go{opacity:1;pointer-events:auto}
 @keyframes gopulse{50%{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.55),0 10px 30px rgba(90,34,168,.28),0 0 0 8px rgba(111,77,255,.08)}}
 
@@ -156,16 +162,18 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none}
 </div>
 <iframe id="app" title="Приложение AilaS" tabindex="-1"></iframe>
 <a id="cta" class="lg" href="https://t.me/marimakieva" target="_blank" rel="noopener">Написать Макиевой</a>
-<button class="lg" id="go" aria-label="Смотреть со звуком"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Смотреть со звуком</span></button>
+<button class="lg" id="go" aria-label="Посмотреть, как проходит обучение у Макиевой"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Посмотреть, как проходит обучение у Макиевой</span></button>
+<div id="goSub"><p>Даже если ты новичок. Видео меньше минуты, со звуком</p><a id="ctaNow" href="https://t.me/marimakieva" target="_blank" rel="noopener">Сразу написать Макиевой</a></div>
 <audio id="voice" src="intro-golos.mp3" preload="auto" playsinline></audio>
 <button class="lg" id="again" aria-label="Смотреть ещё раз"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg></button>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 (function(){
 var T=window.Telegram&&Telegram.WebApp,AS_NEW=/[?&]as=new/.test(location.search),left=false;
+window.markSeen=function(){if(AS_NEW)return;try{var u=(T&&T.initDataUnsafe&&T.initDataUnsafe.user)||{};localStorage.setItem('ailas_intro_'+(u.id||'x'),'1')}catch(_){}};
 window.goApp=function(){if(left)return;left=true;location.replace('index.html'+(AS_NEW?'?as=new':'')+location.hash)};
 if(T&&T.initData){try{T.ready();T.expand();T.disableVerticalSwipes&&T.disableVerticalSwipes();T.BackButton.show();T.BackButton.onClick(goApp)}catch(_){}}
-document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#cta');if(c){if(T&&T.initData&&T.openTelegramLink){e.preventDefault();T.openTelegramLink('https://t.me/marimakieva')}return}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#cta,#ctaNow');if(c){if(T&&T.initData&&T.openTelegramLink){e.preventDefault();T.openTelegramLink('https://t.me/marimakieva')}return}
  if(document.body.classList.contains('cta'))goApp()});
 })();
 </script>
@@ -449,7 +457,7 @@ function tourFrame(now) {
   cue('grow', t, () => spot(q('#pdTxt')));
   cue('send2', t, () => tap('#send'));
   cue('cert', t, () => { spot(null); const d = q('#certDate'); if (d) d.textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); q('#veil')?.classList.add('on'); q('#cert')?.classList.add('on'); });
-  cue('cta', t, () => { B.remove('tour'); B.add('cta'); setTimeout(() => window.goApp && goApp(), 9000); setTimeout(() => { q('#veil')?.classList.remove('on'); q('#cert')?.classList.remove('on'); }, 700); });
+  cue('cta', t, () => { B.remove('tour'); B.add('cta'); window.markSeen && markSeen(); setTimeout(() => window.goApp && goApp(), 9000); setTimeout(() => { q('#veil')?.classList.remove('on'); q('#cert')?.classList.remove('on'); }, 700); });
   if (t < 40) traf = requestAnimationFrame(tourFrame);
 }
 function startTour() { resetTour(); tStart = performance.now(); traf = requestAnimationFrame(tourFrame); }

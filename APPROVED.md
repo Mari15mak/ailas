@@ -73,7 +73,7 @@ Old s-tap, s-key, s-swoosh, s-ball are no longer used.
 - Full screen in Telegram on phone and iPad, vertical swipes off so the pencil and board work.
 - «На экран»: two buttons, «На главный экран из» with the Telegram plane, and «На главный экран из браузера».
 
-- No-access entry preview with Анна voice: in Telegram, a user without access goes to intro.html once per account (localStorage ailas_intro_<tg id>), the approved motion preview plays over the live app loaded as index.html?embed=1 (no Telegram script, no API, no login card there), then back to index.html and the lock screen. Mentor and students with access never see it. Exit: Telegram Back button, a tap after the «Написать Макиевой» button shows, or by itself 9 s later.
+- No-access entry preview with Анна voice: in Telegram, a user without access goes to intro.html until it was watched to the end (intro.html sets localStorage ailas_intro_<tg id> at the final cue; closing early replays it next time). Start button «Посмотреть, как проходит обучение у Макиевой», line under it «Даже если ты новичок. Видео меньше минуты, со звуком», link «Сразу написать Макиевой» (her yes 30 Dec 21:31), the approved motion preview plays over the live app loaded as index.html?embed=1 (no Telegram script, no API, no login card there), then back to index.html and the lock screen. Mentor and students with access never see it. Exit: Telegram Back button, a tap after the «Написать Макиевой» button shows, or by itself 9 s later.
 - Waiting for her approval: round purple glass play button in place of «Смотреть урок»; mentor-only «Посмотреть как новенькая» in the Panel (index.html?as=new, only when the server says admin, never marks the preview as seen).
 
 ## Before every push

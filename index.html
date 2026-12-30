@@ -1100,7 +1100,7 @@ function applyMe(d){
 }
 async function refresh(){try{applyMe(await api('me'));if(S.scene===1)buildList();if(S.scene===2)$('#watch').hidden=!(S.pick&&flatOpen().some(o=>o.x.id===S.pick.id));if(S.scene===3){buildMap();fillTask()}}catch(_){}}
 /* first entry without access: the approved preview with Анна's voice, once per Telegram account */
-function introOnce(){try{const u=Telegram.WebApp.initDataUnsafe.user||{};const k='ailas_intro_'+(u.id||'x');if(localStorage.getItem(k))return false;localStorage.setItem(k,'1');location.replace('intro.html'+location.hash);return true}catch(_){return false}}
+function introOnce(){try{const u=Telegram.WebApp.initDataUnsafe.user||{};const k='ailas_intro_'+(u.id||'x');if(localStorage.getItem(k))return false;location.replace('intro.html'+location.hash);return true}catch(_){return false}}
 /* mentor only: see the platform as a newcomer without access (the server says who is mentor) */
 const AS_NEW=/[?&]as=new/.test(location.search);
 function asNew(d){return Object.assign({},d,{asNew:true,subs:[],me:Object.assign({},d.me,{admin:false,level:'none'}),sections:d.sections.map(s=>Object.assign({},s,{items:s.items.map(x=>Object.assign({},x,{open:false,why:'Доступ пока закрыт',has_task:false}))}))})}
