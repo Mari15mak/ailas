@@ -443,7 +443,7 @@ function stepBall(dt){
   if(B.x>r){B.x=r;B.vx=-Math.abs(B.vx)*.82;hit=true}
   if(B.y<t){B.y=t;B.vy=Math.abs(B.vy)*.82;hit=true}
   if(B.y>b){B.y=b;B.vy=-Math.abs(B.vy)*.82;hit=true}
-  if(hit){B.ang=Math.atan2(B.vy,B.vx);const sp2=Math.hypot(B.vx,B.vy),now=performance.now();if(sp2>260&&now-(B.lastHit||0)>140&&!B.lock){B.lastHit=now;sfx('ball',Math.min(.75,.15+sp2/2200))}}
+  if(hit){B.ang=Math.atan2(B.vy,B.vx);const sp2=Math.hypot(B.vx,B.vy),now=performance.now();if(sp2>260&&now-(B.lastHit||0)>140&&!B.lock){B.lastHit=now;sfx('ball',Math.min(.9,.25+sp2/1500))}}
  }
  B.rot+=B.vx*dt/B.r;
  ballEl.style.transform=`translate(${B.x-B.r}px,${B.y-B.r}px)`;
@@ -598,7 +598,7 @@ $('#pencil').onclick=()=>{pencil=!pencil;$('#pencil').setAttribute('aria-pressed
 
 /* liquid glass press: squish and follow the finger */
 let pressed=null;
-addEventListener('pointerdown',e=>{const b=e.target.closest('.lg');if(!b||b.tagName==='NAV'||b.classList.contains('plate'))return;pressed={b,x:e.clientX,y:e.clientY};b.classList.add('press');hap('light');sfx('tap',.45)},true);
+addEventListener('pointerdown',e=>{const b=e.target.closest('.lg');if(!b||b.tagName==='NAV'||b.classList.contains('plate'))return;pressed={b,x:e.clientX,y:e.clientY};b.classList.add('press');hap('light');sfx('tap',.35)},true);
 addEventListener('pointermove',e=>{if(!pressed)return;const dx=Math.max(-8,Math.min(8,(e.clientX-pressed.x)*.2)),dy=Math.max(-6,Math.min(6,(e.clientY-pressed.y)*.2));pressed.b.style.setProperty('--dx',dx+'px');pressed.b.style.setProperty('--dy',dy+'px')},true);
 const unpress=()=>{if(!pressed)return;const b=pressed.b;b.classList.remove('press');b.style.setProperty('--dx','0px');b.style.setProperty('--dy','0px');pressed=null};
 addEventListener('pointerup',unpress,true);addEventListener('pointercancel',unpress,true);
@@ -797,7 +797,7 @@ async function viaBall(n,word){
 }
 let going=false;
 async function go(n){
- if(!(going||n===S.scene&&!isFar))sfx(n===1&&!isFar&&!RM.matches?'swoosh':'key',.7);
+ if(!(going||n===S.scene&&!isFar))sfx((n===1||n===3)&&!isFar&&!RM.matches?'swoosh':'key',(n===1||n===3)?.7:.5);
  if(going||n===S.scene&&!isFar)return;going=true;const from=S.scene;
  if(isFar||RM.matches){await flyTo(n);}
  else if(n===1)await viaCloth(n,'Уроки');
