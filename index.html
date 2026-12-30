@@ -252,6 +252,7 @@ nav{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + 
 nav.lg{position:fixed;transform:translateX(-50%) translate(var(--dx,0),var(--dy,0)) scale(var(--sx,1),var(--sy,1))}
 nav button{position:relative;z-index:1;border:0;background:none;min-height:46px;padding:0 13px;border-radius:999px;font:600 14px var(--sys);color:#3c3c43;white-space:nowrap;transition:color .3s}
 nav button[aria-current=true]{color:#000}
+nav button span{display:inline-block;transition:transform .32s cubic-bezier(.34,1.6,.5,1)}nav button.pr span{transform:scale(.88) translateY(1px);transition:transform .09s ease-out}nav .drop.pr{transform:scale(.94);transition:left .6s cubic-bezier(.34,1.45,.5,1),width .6s cubic-bezier(.34,1.45,.5,1),transform .09s ease-out}nav .drop{transform:scale(1)}
 nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 1.5px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.12);transition:left .6s cubic-bezier(.34,1.45,.5,1),width .6s cubic-bezier(.34,1.45,.5,1)}
 #toast{position:fixed;z-index:11;left:50%;top:calc(env(safe-area-inset-top) + var(--ft) + 100px);transform:translate(-50%,-10px);background:rgba(28,28,32,.78);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;border-radius:999px;padding:10px 18px;font:600 15px var(--sys);opacity:0;transition:.4s cubic-bezier(.34,1.5,.5,1);pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -408,7 +409,7 @@ nav .drop{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:60px;borde
 <div id="doneBg" aria-hidden="true"></div><div id="done" aria-hidden="true"></div>
 <div id="cert" class="lg plate" role="dialog" aria-label="Сертификат"><div class="paper"><div class="seal" aria-hidden="true"><b>AilaS<small>пройдено</small></b></div><div class="ct gold">Сертификат</div><div class="cn" id="certName">Амина</div><p class="cs">прошла практический модуль 1<br>на платформе AilaS</p><div class="cm"><div>№ <span id="certNo">0001</span><br><span id="certDate"></span></div><div class="sig">Марьям Макиева<small>автор обучения</small></div></div></div><p class="note">пример, платформа подставит настоящие имя, дату и номер</p><button class="lg tint btn" id="certOk">Сохранить и дальше</button></div>
 <nav class="lg" aria-label="Экраны"><span class="drop" id="drop"></span>
- <button data-go="0" aria-current="true">Вход</button><button data-go="1">Уроки</button><button data-go="2">Урок</button><button data-go="3">Задание</button>
+ <button data-go="0" aria-current="true"><span>Вход</span></button><button data-go="1"><span>Уроки</span></button><button data-go="2"><span>Урок</span></button><button data-go="3"><span>Задание</span></button>
 </nav>
 
 <script>
@@ -598,10 +599,15 @@ $('#pencil').onclick=()=>{pencil=!pencil;$('#pencil').setAttribute('aria-pressed
 
 /* liquid glass press: squish and follow the finger */
 let pressed=null;
-addEventListener('pointerdown',e=>{const b=e.target.closest('.lg');if(!b||b.tagName==='NAV'||b.classList.contains('plate'))return;pressed={b,x:e.clientX,y:e.clientY};b.classList.add('press');hap('light');sfx('tap',.35)},true);
+addEventListener('pointerdown',e=>{const b=e.target.closest('.lg');if(!b||b.tagName==='NAV'||b.classList.contains('plate'))return;pressed={b,x:e.clientX,y:e.clientY};b.classList.add('press');hap('light')},true);
 addEventListener('pointermove',e=>{if(!pressed)return;const dx=Math.max(-8,Math.min(8,(e.clientX-pressed.x)*.2)),dy=Math.max(-6,Math.min(6,(e.clientY-pressed.y)*.2));pressed.b.style.setProperty('--dx',dx+'px');pressed.b.style.setProperty('--dy',dy+'px')},true);
 const unpress=()=>{if(!pressed)return;const b=pressed.b;b.classList.remove('press');b.style.setProperty('--dx','0px');b.style.setProperty('--dy','0px');pressed=null};
 addEventListener('pointerup',unpress,true);addEventListener('pointercancel',unpress,true);
+/* bottom menu: soft press with its own click, down and up */
+let navP=null;const dropOn=on=>{const d=$('#drop');if(d)d.classList.toggle('pr',on)};
+$$('nav button').forEach(b=>{b.addEventListener('pointerdown',()=>{navP=b;b.classList.add('pr');if(b.getAttribute('aria-current')==='true')dropOn(true);hap('nav');sfx('nav-down',.9)});});
+const navUp=e=>{if(!navP)return;const b=navP;navP=null;b.classList.remove('pr');dropOn(false);if(e.type==='pointerup')sfx('nav-up',.8)};
+addEventListener('pointerup',navUp,true);addEventListener('pointercancel',navUp,true);
 
 /* ---------- the space around the screens ---------- */
 const CARDS=[['Теория · нулевой модуль','Обзор Claude'],['Теория · нулевой модуль','Обзор ChatGPT'],['Теория · нулевой модуль','Обзор экосистемы Google'],['Теория · нулевой модуль','Обзор Grok'],['Практика · модуль 1','Экосистема Google'],['Практика · модуль 1','Antigravity, агент и Оркестратор'],['Теория · нулевой модуль','Обзор Qwen'],['Теория · нулевой модуль','Обзор ElevenLabs']];
@@ -747,9 +753,9 @@ function fillTask(){
  else{typeIn($('#taskTitle'),TASKS[S.done][0]);$('#taskText').textContent=TASKS[S.done][1];$('#send').textContent='Сдать задание'}
 }
 let busy=false;
-const SFX={};['tap','swoosh','reward','key','ball'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
+const SFX={};['nav-down','nav-up','swoosh','reward','ball'].forEach(k=>{const a=new Audio('s-'+k+'.mp3');a.preload='auto';SFX[k]=a});
 function sfx(k,v){try{const g=document.getElementById('golos');if(g&&!g.paused&&k!=='reward')return;const a=SFX[k].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(_){}}
-function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:8)}catch(_){}}
+function hap(t){try{const h=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(h&&Telegram.WebApp.initData){if(t==='nav')h.selectionChanged();else if(t==='ok'||t==='win')h.notificationOccurred('success');else h.impactOccurred(t||'light');if(t==='win')setTimeout(()=>h.impactOccurred('heavy'),180)}else if(navigator.vibrate)navigator.vibrate(t==='win'?[30,60,30,60,80]:t==='ok'?[20,40,30]:t==='medium'?14:t==='nav'?4:8)}catch(_){}}
 function progDraw(){const sc=$$('#pdraw .sc');sc.forEach((p,i)=>p.classList.toggle('on',i<S.done));$('#pdTxt').textContent=S.done>=TASKS.length?'рисунок готов':`рисунок ${S.done} из ${TASKS.length}`;$('#pdTxt').classList.toggle('gold',S.done>=TASKS.length);const c=$('#card');if(S.done>=TASKS.length){setTimeout(()=>{c.classList.add('drawn');const v=$('#vUgol');v.play&&v.play().catch(()=>{})},1700)}else c.classList.remove('drawn')}
 async function moduleDone(){if(RM.matches){openCert();return}const d=$('#done'),bg=$('#doneBg'),ink=$('#ink');d.textContent='Модуль пройден';bg.classList.add('on');await wait(450);ink.classList.add('over');await form(d);ink.classList.remove('over');d.classList.add('show');hap('win');sfx('reward',.8);await wait(2000);d.classList.remove('show','tilt');bg.classList.remove('on');openCert()}
 addEventListener('deviceorientation',e=>{const d=$('#done');if(!d.classList.contains('show')&&!d.classList.contains('tilt'))return;if(e.gamma==null)return;d.classList.add('tilt');d.style.setProperty('--shx',(Math.max(-40,Math.min(40,e.gamma))*4)+'%')});
@@ -797,7 +803,7 @@ async function viaBall(n,word){
 }
 let going=false;
 async function go(n){
- if(!(going||n===S.scene&&!isFar))sfx((n===1||n===3)&&!isFar&&!RM.matches?'swoosh':'key',(n===1||n===3)?.7:.5);
+ if(!(going||n===S.scene&&!isFar)&&(n===1||n===3)&&!isFar&&!RM.matches)sfx('swoosh',.7);
  if(going||n===S.scene&&!isFar)return;going=true;const from=S.scene;
  if(isFar||RM.matches){await flyTo(n);}
  else if(n===1)await viaCloth(n,'Уроки');
