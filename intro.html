@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AilaS заставка превью</title>
-<meta name="claude:search" content="Анимированная заставка платформы AilaS на светлом фоне. Карандашная учительница в покрывале на фоне матового фиолетового шара прорисовывается штрихами, по линиям растекается золотая поталь один раз обводит контур и исчезает, а из летящих золотых точек собирается название как на аватарке, Ai белым и laS лиловым, точка над i подпрыгивает и становится объёмным фиолетовым шариком, и появляется подпись платформа AI профессий. Звучит голосовая экскурсия, и под голос показывается само приложение: уроки с замками, задание, прогресс рисунком, сертификат и кнопка Написать Макиевой. Похоже на интро приложения или моушен логотипа.">
+<meta name="claude:search" content="Анимированная заставка платформы AilaS на светлом фоне. Сначала ожившая журнальная обложка: название AilaS во всю ширину, карандашная Айлас на фиолетовом шаре перекрывает буквы, слева золотое AI, профессия, с нуля и стеклянная кнопка. Карандашная учительница в покрывале на фоне матового фиолетового шара прорисовывается штрихами, по линиям растекается золотая поталь один раз обводит контур и исчезает, а из летящих золотых точек собирается название как на аватарке, Ai белым и laS лиловым, точка над i подпрыгивает и становится объёмным фиолетовым шариком, и появляется подпись платформа AI профессий. Звучит голосовая экскурсия, и под голос показывается само приложение: уроки с замками, задание, прогресс рисунком, сертификат и кнопка Написать Макиевой. Похоже на интро приложения или моушен логотипа.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Golos+Text:wght@400;500;600&family=Prata&family=Caveat:wght@600;700&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Alumni+Sans:wght@900&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Golos+Text:wght@400;500;600&family=Prata&family=Caveat:wght@600;700&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--v:#6f4dff;--ink:#1f1e24}
 *{box-sizing:border-box;min-width:0}
@@ -61,17 +61,50 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none}
 .lg:focus-visible{outline:3px solid var(--v);outline-offset:3px}
 .lg.press{--sx:1.08;--sy:.92;transition-duration:.18s}
 .rest #again{opacity:1;pointer-events:auto}
-#go{position:fixed;left:50%;top:50%;right:auto;bottom:auto;width:auto;height:56px;padding:0 24px 0 18px;display:flex;gap:10px;align-items:center;font:600 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;color:#1f1e24;
- margin:-28px 0 0;translate:-50% 0;background:rgba(255,255,255,.35);animation:gopulse 2.4s ease-in-out infinite}
-#go svg{width:20px;height:20px;color:#5a22a8;flex:none}
-#go{height:auto;min-height:56px;width:min(86vw,340px);margin:0;translate:-50% -50%;padding:10px 20px 10px 18px;line-height:1.22;text-align:left;white-space:normal}
-#goSub{position:fixed;left:0;right:0;top:calc(50% + 58px);text-align:center;opacity:0;pointer-events:none;transition:opacity .6s;font:500 14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;color:#5b5a63;padding:0 24px}
-#goSub p{margin:0 0 14px}
-#goSub p,#ctaNow{text-shadow:0 0 6px #fff,0 0 3px #fff,0 0 1px #fff}
-#ctaNow{color:#5a22a8;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.wait #goSub{opacity:1;pointer-events:auto}
-.wait #go{opacity:1;pointer-events:auto}
+#cover{position:fixed;inset:0;z-index:20;opacity:0;pointer-events:none;visibility:hidden;overflow:hidden;
+ background:radial-gradient(120% 80% at 70% 30%,#fbfbfc,#e7e6ea 60%,#d6d4db);transition:opacity .7s ease,transform .9s cubic-bezier(.6,0,.2,1),visibility 0s .9s}
+.wait #cover{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .4s ease}
+#cover.leave{opacity:0;transform:scale(1.06);pointer-events:none}
+.mg{position:absolute;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--k,1))}
+.mg>*{position:absolute;margin:0}
+.mg-ball{left:150px;top:150px;width:300px;height:300px;border-radius:50%;opacity:0;
+ background:radial-gradient(circle at 30% 20%,#e4c8ff 0%,#c18ef2 7%,#9c5ad6 17%,#7a33bd 30%,#561a99 44%,#370b6e 58%,#1e0442 74%,#0f0124 100%);
+ box-shadow:inset -18px -24px 46px rgba(5,0,15,.55),0 30px 60px rgba(30,8,70,.3)}
+.mg-mast{left:14px;top:30px;overflow:visible;clip-path:inset(100% 0 -10% 0)}
+.mg-tch{left:118px;top:118px;height:640px;width:auto;opacity:0}
+.mg-ai{left:16px;top:300px;overflow:visible;opacity:0}
+.mg-pr{left:18px;top:500px;overflow:visible;clip-path:inset(-10% 100% -10% 0)}
+.mg-zero{left:18px;top:556px;overflow:visible;clip-path:inset(-10% 100% -20% 0)}
+.mg-by{left:24px;top:200px;width:124px;font:italic 600 20px/1.15 "Cormorant Garamond",Georgia,serif;color:#3a3840;opacity:0}
+.mg-notes{right:18px;top:626px;width:140px;text-align:right;font:italic 600 18px/1.15 "Cormorant Garamond",Georgia,serif;color:#3a3840;opacity:0}
+.mg #go{left:24px;right:24px;top:676px;bottom:auto;width:auto;height:auto;min-height:60px;padding:12px 22px 12px 18px;display:flex;gap:12px;align-items:center;text-align:left;
+ font:600 17px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;color:#1f1e24;background:rgba(255,255,255,.55);opacity:0;pointer-events:auto}
+.mg #go svg{flex:none;width:18px;height:18px;color:#5a22a8}
+.mg .cv-sub{left:24px;right:24px;top:750px;font:400 14px/1.4 "Golos Text",system-ui,sans-serif;color:#5b5866;opacity:0}
+.mg .cv-link{left:24px;top:790px;padding:6px 0;font:600 15px/1.2 "Golos Text",system-ui,sans-serif;color:#5a22a8;text-underline-offset:4px;opacity:0}
+.mg .cv-link:focus-visible{outline:3px solid #6f4dff;outline-offset:3px;border-radius:6px}
+/* одна сборка, как обложка журнала */
+.wait .mg-ball{animation:cvball 1.3s cubic-bezier(.22,1.3,.36,1) .15s forwards,cvfloat 7s ease-in-out 2.5s infinite}
+.wait .mg-mast{animation:mgup .9s cubic-bezier(.7,0,.2,1) .3s forwards}
+.wait .mg-tch{animation:mgrise 1.2s cubic-bezier(.2,.8,.2,1) .75s forwards}
+.wait .mg-ai{animation:cvslam .85s cubic-bezier(.2,.9,.25,1.1) 1.3s forwards}
+.wait .mg-pr{animation:cvwipe .6s cubic-bezier(.6,0,.2,1) 1.65s forwards}
+.wait .mg-zero{animation:cvwipe .7s cubic-bezier(.6,0,.2,1) 1.9s forwards}
+.wait .mg-by{animation:cvfade .7s ease 2.05s forwards}
+.wait .mg-notes{animation:cvfade .7s ease 2.25s forwards}
+.wait .mg #go{animation:cvpop .8s cubic-bezier(.34,1.6,.5,1) 2.5s forwards,gopulse 2.4s ease-in-out 3.6s infinite}
+.wait .mg .cv-sub{animation:cvfade .6s ease 2.75s forwards}
+.wait .mg .cv-link{animation:cvfade .6s ease 2.9s forwards}
+@keyframes mgup{to{clip-path:inset(-10% 0 -10% 0)}}
+@keyframes mgrise{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes cvfade{to{opacity:1}}
+@keyframes cvwipe{to{clip-path:inset(-10% -5% -20% -5%)}}
+@keyframes cvslam{from{opacity:0;transform:scale(1.6);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes cvball{from{opacity:0;transform:scale(.4) translateY(30%)}to{opacity:1;transform:none}}
+@keyframes cvfloat{50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes cvpop{from{opacity:0;transform:scale(.7,.5);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes gopulse{50%{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.55),0 10px 30px rgba(90,34,168,.28),0 0 0 8px rgba(111,77,255,.08)}}
+@media (prefers-reduced-motion:reduce){.wait .mg>*{animation:none!important;opacity:1!important;clip-path:none!important}}
 
 #stage{position:fixed;inset:0;transform-origin:50% 0;transition:opacity .7s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
 .tour #stage{opacity:0;transform:scale(.92)}
@@ -162,8 +195,23 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none}
 </div>
 <iframe id="app" title="Приложение AilaS" tabindex="-1"></iframe>
 <a id="cta" class="lg" href="https://t.me/marimakieva" target="_blank" rel="noopener">Написать Макиевой</a>
-<button class="lg" id="go" aria-label="Посмотреть, как проходит обучение у Макиевой"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Посмотреть, как проходит обучение у Макиевой</span></button>
-<div id="goSub"><p>Даже если ты новичок. Видео меньше минуты, со звуком</p><a id="ctaNow" href="https://t.me/marimakieva" target="_blank" rel="noopener">Сразу написать Макиевой</a></div>
+<div id="cover">
+ <div class="mg" id="mg">
+  <div class="mg-ball"></div>
+  <svg class="mg-mast" width="362" height="150" viewBox="0 0 362 150" aria-label="AilaS"><text x="0" y="128" textLength="362" lengthAdjust="spacingAndGlyphs" font-family="Playfair Display" font-weight="600" font-size="150"><tspan fill="#fff" stroke="rgba(70,45,120,.35)" stroke-width="1">Ai</tspan><tspan fill="#ad8fd2">laS</tspan></text></svg>
+  <img class="mg-tch" id="mgTch" alt="">
+  <svg class="mg-ai" width="170" height="210" viewBox="0 0 170 210" aria-hidden="true"><defs><pattern id="mgGold" patternUnits="userSpaceOnUse" width="360" height="540"><image id="mgGoldImg" width="360" height="540"/></pattern><linearGradient id="mgShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff8e0" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0;1.2 0;1.2 0" keyTimes="0;.45;1" dur="5s" begin="3s" repeatCount="indefinite"/></linearGradient></defs>
+   <text x="0" y="200" textLength="150" lengthAdjust="spacingAndGlyphs" font-family="Alumni Sans" font-weight="900" font-size="250" fill="url(#mgGold)" stroke="rgba(110,76,18,.35)" stroke-width="1">AI</text>
+   <text x="0" y="200" textLength="150" lengthAdjust="spacingAndGlyphs" font-family="Alumni Sans" font-weight="900" font-size="250" fill="url(#mgShine)">AI</text></svg>
+  <svg class="mg-pr" width="190" height="64" viewBox="0 0 190 64" aria-label="профессия"><text x="0" y="56" textLength="186" lengthAdjust="spacingAndGlyphs" font-family="Alumni Sans" font-weight="900" font-size="74" fill="#1f1e24">профессия</text></svg>
+  <svg class="mg-zero" width="170" height="64" viewBox="0 0 170 64" aria-label="с нуля"><text x="0" y="50" font-family="Cormorant Garamond" font-style="italic" font-weight="700" font-size="60" fill="#5a22a8">с нуля</text></svg>
+  <p class="mg-by">Обучение нейросетям у&nbsp;М.Макиевой</p>
+  <p class="mg-notes">задания с отзывом<br>сертификат в конце</p>
+  <button class="lg" id="go"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>Посмотреть, как проходит обучение у Макиевой</span></button>
+  <p class="cv-sub">Даже если ты новичок. Видео меньше минуты, со звуком</p>
+  <a class="cv-link" href="https://t.me/marimakieva" target="_blank" rel="noopener">Сразу написать Макиевой</a>
+ </div>
+</div>
 <audio id="voice" src="intro-golos.mp3" preload="auto" playsinline></audio>
 <button class="lg" id="again" aria-label="Смотреть ещё раз"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg></button>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -173,7 +221,7 @@ var T=window.Telegram&&Telegram.WebApp,AS_NEW=/[?&]as=new/.test(location.search)
 window.markSeen=function(){if(AS_NEW)return;try{var u=(T&&T.initDataUnsafe&&T.initDataUnsafe.user)||{};localStorage.setItem('ailas_intro_'+(u.id||'x'),'1')}catch(_){}};
 window.goApp=function(){if(left)return;left=true;location.replace('index.html'+(AS_NEW?'?as=new':'')+location.hash)};
 if(T&&T.initData){try{T.ready();T.expand();T.disableVerticalSwipes&&T.disableVerticalSwipes();T.BackButton.show();T.BackButton.onClick(goApp)}catch(_){}}
-document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#cta,#ctaNow');if(c){if(T&&T.initData&&T.openTelegramLink){e.preventDefault();T.openTelegramLink('https://t.me/marimakieva')}return}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#cta,.cv-link');if(c){if(T&&T.initData&&T.openTelegramLink){e.preventDefault();T.openTelegramLink('https://t.me/marimakieva')}return}
  if(document.body.classList.contains('cta'))goApp()});
 })();
 </script>
@@ -427,16 +475,24 @@ appEl.addEventListener('load', () => {
 const q = s => AD && AD.querySelector(s);
 const qa = s => AD ? [...AD.querySelectorAll(s)] : [];
 const tap = s => { const e = q(s); if (e) e.click(); };
-function spot(el) {
-  const sp = q('#spot'); if (!sp) return;
-  if (!el) { sp.classList.remove('on'); return; }
-  const r = el.getBoundingClientRect();
+let spotEl = null, spotT = 0;
+function placeSpot() {
+  const sp = q('#spot'); if (!sp || !spotEl) return;
+  const r = spotEl.getBoundingClientRect();
+  if (!r.width) { sp.classList.remove('on'); return; }
   Object.assign(sp.style, { left: r.left - 8 + 'px', top: r.top - 8 + 'px', width: r.width + 16 + 'px', height: r.height + 16 + 'px' });
-  sp.classList.add('on');
+}
+function spot(el, dur = 1.6) {
+  // подсветка идёт за элементом и сама гаснет, чтобы рамка не оставалась на месте
+  const sp = q('#spot'); if (!sp) return;
+  clearTimeout(spotT); spotEl = el || null;
+  if (!el) { sp.classList.remove('on'); return; }
+  placeSpot(); sp.classList.add('on');
+  spotT = setTimeout(() => { spotEl = null; sp.classList.remove('on'); }, dur * 1000);
 }
 const secBy = w => { const b = qa('#list .sech b').find(e => e.textContent.includes(w)); return b && b.closest('.sec'); };
 function resetTour() {
-  cancelAnimationFrame(traf); fired = {};
+  cancelAnimationFrame(traf); fired = {}; clearTimeout(spotT); spotEl = null;
   B.remove('tour', 'cta');
   AD = null; appEl.src = 'index.html?embed=1&t=' + Date.now();
 }
@@ -450,10 +506,11 @@ function tourFrame(now) {
   cue('task', t, () => { spot(null); tap('nav button[data-go="3"]'); });
   cue('send', t, () => { spot(null); tap('#send'); });
   cue('fb', t, () => { const e = q('#toast'); if (e) { e.textContent = 'Марьям оставила отзыв: молодец, так держать!'; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 1600); } });
-  cue('grow', t, () => spot(q('#pdTxt')));
-  cue('send2', t, () => tap('#send'));
+  cue('grow', t, () => spot(q('#pdTxt'), 1.1));
+  cue('send2', t, () => { spot(null); tap('#send'); });
   cue('cert', t, () => { spot(null); const d = q('#certDate'); if (d) d.textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); q('#veil')?.classList.add('on'); q('#cert')?.classList.add('on'); });
-  cue('cta', t, () => { B.remove('tour'); B.add('cta'); window.markSeen && markSeen(); setTimeout(() => window.goApp && goApp(), 9000); setTimeout(() => { q('#veil')?.classList.remove('on'); q('#cert')?.classList.remove('on'); }, 700); });
+  cue('cta', t, () => { spot(null); B.remove('tour'); B.add('cta'); window.markSeen && markSeen(); setTimeout(() => window.goApp && goApp(), 9000); setTimeout(() => { q('#veil')?.classList.remove('on'); q('#cert')?.classList.remove('on'); }, 700); });
+  placeSpot();
   if (t < 40) traf = requestAnimationFrame(tourFrame);
 }
 function startTour() { resetTour(); tStart = performance.now(); traf = requestAnimationFrame(tourFrame); }
@@ -461,10 +518,22 @@ function startTour() { resetTour(); tStart = performance.now(); traf = requestAn
 const fontsReady = Promise.race([document.fonts ? Promise.all([document.fonts.load('500 64px "Playfair Display"'), document.fonts.load('600 16px "Playfair Display"')]) : 0, new Promise(r => setTimeout(r, 1500))]);
 const voice = $('voice');
 function play() { try { voice.currentTime = 0; } catch (e) {} return voice.play(); }
-function go() { document.body.classList.remove('wait'); start(); play().catch(() => 0); }
+function go() { const c = $('cover'); c.classList.add('leave'); setTimeout(() => { document.body.classList.remove('wait'); c.classList.remove('leave'); }, 900); start(); play().catch(() => 0); }
+$('mgTch').src = 'data:image/webp;base64,' + D.teach;
+$('mgGoldImg').setAttribute('href', 'data:image/jpeg;base64,' + D.gold);
+const safeProbe = Object.assign(document.createElement('div'), { style: 'position:fixed;visibility:hidden;pointer-events:none;padding-top:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));padding-bottom:calc(max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px))' });
+document.body.appendChild(safeProbe);
+function fitCover() {
+  const cs = getComputedStyle(safeProbe), st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
+  const k = Math.min(innerWidth / 390, (innerHeight - st - sb) / 844);
+  const m = $('mg'); m.style.setProperty('--k', k.toFixed(4)); m.style.top = `calc(50% + ${((st - sb) / 2).toFixed(1)}px)`;
+}
+fitCover(); addEventListener('resize', fitCover);
+try { const TW = window.Telegram && Telegram.WebApp; if (TW && TW.onEvent) for (const ev of ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged']) TW.onEvent(ev, () => setTimeout(fitCover, 50)); setTimeout(fitCover, 300); } catch (e) {}
 Promise.all([img.decode().catch(() => 0), gimg.decode().catch(() => 0), fontsReady]).then(() => {
   // со звуком браузер разрешает только после касания; пробуем сразу, иначе ждём кнопку
-  play().then(start, () => { voice.pause(); document.body.classList.add('wait'); layout(); });
+  // первым идёт ожившая обложка, видео со звуком стартует по кнопке
+  document.body.classList.add('wait'); layout();
 });
 const gb = $('go');
 gb.addEventListener('pointerdown', () => gb.classList.add('press'));
