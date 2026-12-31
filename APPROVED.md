@@ -97,3 +97,4 @@ Old s-tap, s-key, s-swoosh, s-ball are no longer used.
 - Table ailas_stops (lesson_id, at_sec, kind question|practice, question, checkpoints, explain, replies{correct,partial,wrong} in her voice). Lesson 1 Google: 9:16 question, 11:30 practice. Lesson 2 Antigravity: 3:16 question, 5:03 practice.
 - Video pauses, card under the video (`setupStops`, `#stopCard`). Question: answer field, «Ответить», «Продолжить без ответа» (soft mode). Reply: Claude (ANTHROPIC_API_KEY from env or ailas_secrets) checks against checkpoints and writes in her style; ElevenLabs voices it (ELEVENLABS_API_KEY). Without keys shows «Как правильно». Practice: «Продолжить урок», result goes into the task below.
 - Stop answers are submissions with stop_id; they do not count as lesson tasks or progress.
+- Stops show on every viewing. Already answered: «Ответить ещё раз» and «Уже сдано, продолжить». Practice already sent: «Уже сдано, продолжить». Task can be resubmitted any time («Сдать заново»).
