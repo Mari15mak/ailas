@@ -318,7 +318,7 @@ body.noaccess #mic,body.noaccess #bubble{display:none!important}
 .pane .x{flex:none;border:0;background:#f1f0f5;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px}
 .pane video{width:100%;max-height:56vh;border-radius:18px;background:#000;display:block;margin:6px 0 14px}
 .pane .txt{white-space:pre-wrap;font-size:15.5px;line-height:1.5;color:#2a2a30}
-.pane .att{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pane .att span{font-size:13px;background:#f1eff6;border-radius:10px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;color:#2a2a30}.pane .att a{color:#5b3fd6}.pane .att button{border:0;background:none;font-size:16px;line-height:1;color:#8a8794;padding:0 2px}.pane .txt.prm{font:13px/1.45 ui-monospace,Menlo,monospace;background:#f4f2f9;border-radius:12px;padding:10px;max-height:220px;overflow:auto}.pane .it img{display:block}.pane .soft{color:var(--soft)}
+.pane .att{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pane .att span{font-size:13px;background:#f1eff6;border-radius:10px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;color:#2a2a30}.pane .att a{color:#5b3fd6}.pane .att button{border:0;background:none;font-size:16px;line-height:1;color:#8a8794;padding:0 2px}.pane .txt.prm{font:13px/1.45 ui-monospace,Menlo,monospace;background:#f4f2f9;border-radius:12px;padding:10px;max-height:220px;overflow:auto}.pane .it img{display:block}.pane .stopc{border:1.5px solid #6f4dff;border-radius:18px;padding:14px;margin:-4px 0 14px;background:#f7f4ff}.pane .stopc small{color:#6f4dff;font-weight:600}.pane .stopc .sq{font:500 16.5px/1.45 var(--sys);margin-top:6px;color:#1f1e24}.pane .stopc .strep{margin-top:10px;background:#fff;border-radius:12px;padding:10px}.pane .stskip{display:block;margin:10px auto 0;border:0;background:none;color:#6b6873;font:14px var(--sys);text-decoration:underline}.pane .soft{color:var(--soft)}
 .pane h4{font:800 16px "Unbounded",sans-serif;margin:18px 0 6px}
 .pane textarea,.pane input{width:100%;font:16px var(--sys);border:1px solid #dcdae4;border-radius:14px;padding:10px 12px;background:#fff;color:#111;margin-top:8px}
 .pane textarea{min-height:96px;resize:vertical}
@@ -999,7 +999,7 @@ async function openLesson(id){
   if((l.files||[]).length)h+=`<h4>Материалы к уроку</h4><div class="att">${l.files.map(f=>f.url?`<span><a data-ext="1" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name||'Файл')}</a></span>`:'').join('')}</div>`;
   if(l.task)h+=`<h4>Задание</h4><div class="txt">${esc(l.task)}</div><div id="taskBox"></div>`;
   C.innerHTML=h;
-  const v=C.querySelector('video');if(v)keepPlace(v,l.id);
+  const v=C.querySelector('video');if(v){keepPlace(v,l.id);if((l.stops||[]).length)setupStops(v,l)}
   if(l.task)drawTaskBox(l);
  }catch(_){C.innerHTML='<p class="txt">Этот урок пока закрыт.</p>'}
 }
@@ -1012,11 +1012,38 @@ function keepPlace(v,id){
  v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>=2){last=v.currentTime;save()}});
  v.addEventListener('pause',save);v.addEventListener('ended',()=>{try{localStorage.removeItem(K)}catch(_){}});
 }
+/* stops inside the lesson: the video pauses, a question card, the answer and the mentor's reply */
+function setupStops(v,l){
+ const K='ailas_stops_done';let local=[];try{local=JSON.parse(localStorage.getItem(K)||'[]')}catch(_){}
+ const done=new Set([...l.stops.filter(s=>s.done).map(s=>s.id),...local]);
+ const mark=id=>{done.add(id);try{localStorage.setItem(K,JSON.stringify([...new Set([...local,id])]))}catch(_){}};
+ let active=null;
+ v.addEventListener('timeupdate',()=>{if(active)return;const t=v.currentTime;const s=l.stops.find(x=>!done.has(x.id)&&t>=x.at&&t<x.at+2.5);if(s){active=s;v.pause();try{if(document.fullscreenElement)document.exitFullscreen();if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(_){}showStop(s)}});
+ v.addEventListener('play',()=>{if(active){const c=$('#stopCard');if(c)c.remove();mark(active.id);active=null}});
+ function finish(play){const c=$('#stopCard');if(c)c.remove();if(active)mark(active.id);active=null;if(play){try{v.play()}catch(_){}}}
+ function showStop(s){
+  const old=$('#stopCard');if(old)old.remove();
+  const q=s.kind==='practice';
+  v.insertAdjacentHTML('afterend',`<div id="stopCard" class="stopc"><small>${q?'Остановка · практика':'Остановка · вопрос'}</small><div class="sq">${esc(s.question)}</div>${s.audio?`<audio src="${esc(s.audio)}" controls preload="auto" style="width:100%;margin-top:8px"></audio>`:''}${q?`<p class="txt soft" style="margin:8px 0 0">Сделайте практику и прикрепите результат в задании ниже.</p><button class="mini" id="stGo">Продолжить урок</button>`:`<textarea id="stAns" placeholder="Ваш ответ"></textarea><button class="mini" id="stSend">Ответить</button><button class="stskip" id="stSkip">Продолжить без ответа</button>`}<div id="stRes"></div></div>`);
+  const au=$('#stopCard audio');if(au){try{au.play().catch(()=>{})}catch(_){}}
+  hap('soft');
+  const go=$('#stGo');if(go)go.onclick=()=>finish(true);
+  const sk=$('#stSkip');if(sk)sk.onclick=()=>finish(true);
+  const sb=$('#stSend');if(sb)sb.onclick=async()=>{const a=$('#stAns').value.trim();if(!a){toast('Напишите ответ');return}sb.disabled=true;sb.textContent='Проверяю…';
+   try{const r=await api('stop_answer',{stop_id:s.id,answer:a});SUBS.push({lesson_id:l.id,stop_id:s.id,status:r.verdict==='correct'?'accepted':'sent'});mark(s.id);
+    const t=r.reply?r.reply:`Ответ отправлен наставнице. Как правильно\n${r.explain}`;
+    $('#stRes').innerHTML=`<div class="txt strep">${esc(t)}</div>${r.audio?`<audio src="${esc(r.audio)}" controls preload="auto" style="width:100%;margin-top:8px"></audio>`:''}<button class="mini" id="stGo2">Продолжить урок</button>`;
+    $('#stAns').remove();sb.remove();if(sk)sk.remove();hap('ok');
+    const a2=$('#stRes audio');if(a2){try{a2.play().catch(()=>{})}catch(_){}}
+    $('#stGo2').onclick=()=>finish(true);
+   }catch(_){toast('Не получилось отправить');sb.disabled=false;sb.textContent='Ответить'}};
+ }
+}
 /* answer with text, files and a voice note */
 const fileLbl=f=>{const t=f.type||'';return t.startsWith('audio')?'Голосовое':t.startsWith('image')?'Фото':t.startsWith('video')?'Видео':'Файл'};
 function drawTaskBox(l){
  const box=$('#taskBox');if(!box)return;
- const mine=SUBS.filter(x=>x.lesson_id===l.id);
+ const mine=SUBS.filter(x=>x.lesson_id===l.id&&!x.stop_id);
  let h=mine.map(x=>`<div class="it"><small>Твой ответ</small>${x.answer?`<div class="txt">${esc(x.answer)}</div>`:''}${(x.files||[]).length?`<div class="att">${x.files.map(f=>`<span>${esc(fileLbl(f))} · ${esc(f.name||'')}</span>`).join('')}</div>`:''}${x.feedback?`<small>Ответ Макиевой</small><div class="txt">${esc(x.feedback)}</div>`:'<small>Ждёт проверки</small>'}</div>`).join('');
  if(!mine.some(x=>x.status==='accepted'))h+=`<textarea id="ans" placeholder="Напиши ответ здесь"></textarea><div class="att" id="attL"></div><div class="chips"><button id="attF">Прикрепить файл</button></div><small class="soft">Можно фото, скриншот, видео mp4, голосовое из Диктофона или документ, до 5 файлов по 50 МБ</small><button class="mini" id="ansSend">Сдать задание</button>`;
  box.innerHTML=h;
@@ -1049,7 +1076,7 @@ fillTask=function(){
  if(!REAL)return _fillTask();
  $('#taskTag').textContent='задание';
  const withTask=flatOpen().filter(o=>o.x.has_task);
- const todo=withTask.find(o=>!SUBS.some(x=>x.lesson_id===o.x.id&&x.status==='accepted'));
+ const todo=withTask.find(o=>!SUBS.some(x=>x.lesson_id===o.x.id&&!x.stop_id&&x.status==='accepted'));
  const btn=$('#send');
  if(!ACC){typeIn($('#taskTitle'),'Задания пока закрыты');$('#taskText').textContent='Они откроются, когда Макиева даст доступ к обучению.';btn.hidden=true;return}
  if(!withTask.length&&ME&&ME.admin){btn.hidden=false;btn.onclick=_send;$('#taskTag').textContent='пример задания';return _fillTask()}
@@ -1175,7 +1202,7 @@ function applyMe(d){
  $('#seg').style.display='none';
  const open=flatOpen().length;
  $('.lhead p').textContent=ME.admin?'вы видите всё как наставница':ACC?`открыто уроков ${open}`:'программа обучения';
- S.done=Math.min(SUBS.filter(x=>x.status==='accepted').length,6);
+ S.done=Math.min(SUBS.filter(x=>!x.stop_id&&x.status==='accepted').length,6);
  if(ME.name){$('#certName').textContent=cleanName(ME.name)}
  const cn=$('#cert .note');if(cn)cn.style.display='none';
  if(ACC)loadMats();
