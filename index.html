@@ -1018,7 +1018,11 @@ function setupStops(v,l){
  const done=new Set([...l.stops.filter(s=>s.done).map(s=>s.id),...local]);
  const mark=id=>{done.add(id);try{localStorage.setItem(K,JSON.stringify([...new Set([...local,id])]))}catch(_){}};
  let active=null;
- v.addEventListener('timeupdate',()=>{if(active)return;const t=v.currentTime;const s=l.stops.find(x=>!done.has(x.id)&&t>=x.at&&t<x.at+2.5);if(s){active=s;v.pause();try{if(document.fullscreenElement)document.exitFullscreen();if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(_){}showStop(s)}});
+ const stops=l.stops.map(x=>Object.assign({},x,{at:+x.at}));
+ const check=()=>{if(active||v.paused)return;const t=v.currentTime;const s=stops.find(x=>!done.has(x.id)&&t>=x.at-0.05&&t<x.at+2.5);if(s){active=s;v.pause();try{if(document.fullscreenElement)document.exitFullscreen();if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen()}catch(_){}showStop(s)}};
+ let raf=0;const loop=()=>{check();if(!v.paused&&document.body.contains(v))raf=requestAnimationFrame(loop)};
+ v.addEventListener('playing',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)});
+ v.addEventListener('timeupdate',check);
  v.addEventListener('play',()=>{if(active){const c=$('#stopCard');if(c)c.remove();mark(active.id);active=null}});
  function finish(play){const c=$('#stopCard');if(c)c.remove();if(active)mark(active.id);active=null;if(play){try{v.play()}catch(_){}}}
  function showStop(s){
@@ -1045,7 +1049,7 @@ function drawTaskBox(l){
  const box=$('#taskBox');if(!box)return;
  const mine=SUBS.filter(x=>x.lesson_id===l.id&&!x.stop_id);
  let h=mine.map(x=>`<div class="it"><small>Твой ответ</small>${x.answer?`<div class="txt">${esc(x.answer)}</div>`:''}${(x.files||[]).length?`<div class="att">${x.files.map(f=>`<span>${esc(fileLbl(f))} · ${esc(f.name||'')}</span>`).join('')}</div>`:''}${x.feedback?`<small>Ответ Макиевой</small><div class="txt">${esc(x.feedback)}</div>`:'<small>Ждёт проверки</small>'}</div>`).join('');
- if(!mine.some(x=>x.status==='accepted'))h+=`<textarea id="ans" placeholder="Напиши ответ здесь"></textarea><div class="att" id="attL"></div><div class="chips"><button id="attF">Прикрепить файл</button></div><small class="soft">Можно фото, скриншот, видео mp4, голосовое из Диктофона или документ, до 5 файлов по 50 МБ</small><button class="mini" id="ansSend">Сдать задание</button>`;
+ if(!mine.some(x=>x.status==='accepted'))h+=`<textarea id="ans" placeholder="Напиши ответ здесь"></textarea><div class="att" id="attL"></div><div class="chips"><button id="attF">Прикрепить файл</button></div><small class="soft" style="display:block;margin:6px 0 14px">Можно фото, скриншот, видео mp4, голосовое из Диктофона или документ, до 5 файлов по 50 МБ</small><button class="mini" id="ansSend">Сдать задание</button>`;
  box.innerHTML=h;
  const sb=$('#ansSend');if(!sb)return;
  const ATT=[];const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt';
