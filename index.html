@@ -318,7 +318,7 @@ body.noaccess #mic,body.noaccess #bubble{display:none!important}
 .pane .x{flex:none;border:0;background:#f1f0f5;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px}
 .pane video{width:100%;max-height:56vh;border-radius:18px;background:#000;display:block;margin:6px 0 14px}
 .pane .txt{white-space:pre-wrap;font-size:15.5px;line-height:1.5;color:#2a2a30}
-.pane .soft{color:var(--soft)}
+.pane .att{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pane .att span{font-size:13px;background:#f1eff6;border-radius:10px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;color:#2a2a30}.pane .att a{color:#5b3fd6}.pane .att button{border:0;background:none;font-size:16px;line-height:1;color:#8a8794;padding:0 2px}.pane .chips button.rec{background:#5b3fd6;color:#fff}.pane .soft{color:var(--soft)}
 .pane h4{font:800 16px "Unbounded",sans-serif;margin:18px 0 6px}
 .pane textarea,.pane input{width:100%;font:16px var(--sys);border:1px solid #dcdae4;border-radius:14px;padding:10px 12px;background:#fff;color:#111;margin-top:8px}
 .pane textarea{min-height:96px;resize:vertical}
@@ -996,16 +996,68 @@ async function openLesson(id){
   const {lesson:l}=await api('lesson',{id});$('#lpT').textContent=l.title;
   let h=l.video?`<video src="${esc(l.video)}" controls playsinline preload="metadata"></video>`:'<p class="txt soft">Видео этого урока скоро появится здесь.</p>';
   if(l.body)h+=`<div class="txt">${esc(l.body)}</div>`;
-  if(l.task){
-   const mine=SUBS.filter(x=>x.lesson_id===l.id);
-   h+=`<h4>Задание</h4><div class="txt">${esc(l.task)}</div>`;
-   h+=mine.map(x=>`<div class="it"><small>Твой ответ</small><div class="txt">${esc(x.answer)}</div>${x.feedback?`<small>Ответ Макиевой</small><div class="txt">${esc(x.feedback)}</div>`:'<small>Ждёт проверки</small>'}</div>`).join('');
-   if(!mine.some(x=>x.status==='accepted'))h+=`<textarea id="ans" placeholder="Напиши ответ здесь"></textarea><button class="mini" id="ansSend">Сдать задание</button>`;
-  }
+  if(l.task)h+=`<h4>Задание</h4><div class="txt">${esc(l.task)}</div><div id="taskBox"></div>`;
   C.innerHTML=h;
-  const sb=$('#ansSend');if(sb)sb.onclick=async()=>{const a=$('#ans').value.trim();if(!a){toast('Сначала напиши ответ');return}sb.disabled=true;
-   try{const r=await api('submit',{lesson_id:l.id,answer:a});SUBS.push(r.sub);hap('ok');toast('Задание отправлено');openLesson(id)}catch(_){toast('Не получилось отправить');sb.disabled=false}};
+  const v=C.querySelector('video');if(v)keepPlace(v,l.id);
+  if(l.task)drawTaskBox(l);
  }catch(_){C.innerHTML='<p class="txt">Этот урок пока закрыт.</p>'}
+}
+/* the lesson video remembers where she stopped */
+function keepPlace(v,id){
+ const K='ailas_pos_'+id;let saved=0,last=0;try{saved=+localStorage.getItem(K)||0}catch(_){}
+ const go=()=>{if(saved>3&&(!v.duration||saved<v.duration-3)){try{v.currentTime=saved}catch(_){}}};
+ if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
+ const save=()=>{const t=v.currentTime||0;if(t<1)return;try{if(v.duration&&t>v.duration-3)localStorage.removeItem(K);else localStorage.setItem(K,String(Math.floor(t)))}catch(_){}};
+ v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>=2){last=v.currentTime;save()}});
+ v.addEventListener('pause',save);v.addEventListener('ended',()=>{try{localStorage.removeItem(K)}catch(_){}});
+}
+/* answer with text, files and a voice note */
+const fileLbl=f=>{const t=f.type||'';return t.startsWith('audio')?'Голосовое':t.startsWith('image')?'Фото':t.startsWith('video')?'Видео':'Файл'};
+function drawTaskBox(l){
+ const box=$('#taskBox');if(!box)return;
+ const mine=SUBS.filter(x=>x.lesson_id===l.id);
+ let h=mine.map(x=>`<div class="it"><small>Твой ответ</small>${x.answer?`<div class="txt">${esc(x.answer)}</div>`:''}${(x.files||[]).length?`<div class="att">${x.files.map(f=>`<span>${esc(fileLbl(f))} · ${esc(f.name||'')}</span>`).join('')}</div>`:''}${x.feedback?`<small>Ответ Макиевой</small><div class="txt">${esc(x.feedback)}</div>`:'<small>Ждёт проверки</small>'}</div>`).join('');
+ if(!mine.some(x=>x.status==='accepted'))h+=`<textarea id="ans" placeholder="Напиши ответ здесь"></textarea><div class="att" id="attL"></div><div class="chips"><button id="attF">Прикрепить файл</button><button id="attV">Записать голосовое</button></div><button class="mini" id="ansSend">Сдать задание</button>`;
+ box.innerHTML=h;
+ const sb=$('#ansSend');if(!sb)return;
+ const ATT=[];const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt';
+ const drawAtt=()=>{$('#attL').innerHTML=ATT.map((f,i)=>`<span>${esc(fileLbl(f))} · ${esc(f.name)}<button data-rm="${i}" aria-label="Убрать">×</button></span>`).join('')};
+ $('#attL').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){ATT.splice(+b.dataset.rm,1);drawAtt()}};
+ fi.onchange=()=>{for(const f of fi.files){if(f.size>50*1024*1024){toast('Файл больше 50 МБ');continue}if(ATT.length>=5){toast('Можно до 5 файлов');break}ATT.push(f)}fi.value='';drawAtt()};
+ $('#attF').onclick=()=>fi.click();
+ let rec=null,chunks=[],t0=0,tick=null;const vb=$('#attV');
+ vb.onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Запиши голосовое в телефоне и прикрепи файлом');return}
+  if(ATT.length>=5){toast('Можно до 5 файлов');return}
+  try{
+   const st=await navigator.mediaDevices.getUserMedia({audio:true});
+   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+   rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined);chunks=[];
+   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+   rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());clearInterval(tick);vb.textContent='Записать голосовое';vb.classList.remove('rec');
+    const type=(rec.mimeType||'audio/webm').split(';')[0];const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    if(chunks.length){ATT.push(new File(chunks,'Голосовое '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'.'+ext,{type}));drawAtt();hap('ok')}};
+   rec.start();t0=Date.now();vb.classList.add('rec');hap('soft');
+   const upd=()=>{const s=Math.floor((Date.now()-t0)/1000);vb.textContent='Остановить · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=600)rec.stop()};upd();tick=setInterval(upd,500);
+  }catch(_){toast('Нет доступа к микрофону. Разреши его или прикрепи голосовое файлом')}
+ };
+ sb.onclick=async()=>{
+  if(rec&&rec.state==='recording'){toast('Сначала останови запись');return}
+  const a=$('#ans').value.trim();if(!a&&!ATT.length){toast('Напиши ответ или прикрепи файл');return}
+  sb.disabled=true;
+  try{
+   const files=[];
+   for(let i=0;i<ATT.length;i++){const f=ATT[i];
+    const {url,path}=await api('sub_upload_url',{lesson_id:l.id,name:f.name,type:f.type||''});
+    await new Promise((res,rej)=>{const fd=new FormData();fd.append('cacheControl','3600');fd.append('',f);
+     const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('x-upsert','false');
+     x.upload.onprogress=e=>{if(e.lengthComputable)toast('Загружаю '+(i+1)+' из '+ATT.length+' · '+Math.round(e.loaded/e.total*100)+'%')};
+     x.onload=()=>x.status<300?res():rej(new Error(x.status));x.onerror=()=>rej(new Error('net'));x.send(fd)});
+    files.push({path,name:f.name,type:f.type||''})}
+   const r=await api('submit',{lesson_id:l.id,answer:a,files});SUBS.push(r.sub);hap('ok');toast('Задание отправлено');drawTaskBox(l)
+  }catch(_){toast('Не получилось отправить');sb.disabled=false}
+ };
 }
 
 /* task screen: real tasks only */
@@ -1052,7 +1104,7 @@ function drawAdmin(){
  if(AT==='sb'){
   const nm=id=>{const st=AD.students.find(x=>String(x.tg_id)===String(id));return st?([st.first_name,st.last_name].filter(Boolean).join(' ')||'@'+st.username):'Ученица'};
   const lt=id=>{const l=AD.lessons.find(x=>x.id===id);return l?l.title:'Урок'};
-  h+=AD.subs.length?AD.subs.map(x=>`<div class="it"><div class="h"><b>${esc(nm(x.tg_id))}</b><small>${fdt(x.created_at)}</small></div><small>${esc(lt(x.lesson_id))} · ${x.status==='accepted'?'принято':x.status==='redo'?'на доработке':'ждёт проверки'}</small><div class="txt" style="margin-top:6px">${esc(x.answer)}</div><textarea id="fb${x.id}" placeholder="Ваш ответ ученице">${esc(x.feedback||'')}</textarea><div class="chips"><button data-a="fb" data-id="${x.id}" data-s="accepted">Принять</button><button data-a="fb" data-id="${x.id}" data-s="redo">На доработку</button></div></div>`).join(''):'<p class="txt soft">Заданий пока не присылали.</p>';
+  h+=AD.subs.length?AD.subs.map(x=>`<div class="it"><div class="h"><b>${esc(nm(x.tg_id))}</b><small>${fdt(x.created_at)}</small></div><small>${esc(lt(x.lesson_id))} · ${x.status==='accepted'?'принято':x.status==='redo'?'на доработке':'ждёт проверки'}</small><div class="txt" style="margin-top:6px">${esc(x.answer||'')}</div>${(x.files||[]).length?`<div class="att">${x.files.map(f=>f.url&&(f.type||'').startsWith('audio')?`<audio controls preload="none" src="${esc(f.url)}" style="width:100%"></audio>`:f.url?`<span><a data-ext="1" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(fileLbl(f))} · ${esc(f.name||'')}</a></span>`:`<span>${esc(fileLbl(f))} · ${esc(f.name||'')}</span>`).join('')}</div>`:''}<textarea id="fb${x.id}" placeholder="Ваш ответ ученице">${esc(x.feedback||'')}</textarea><div class="chips"><button data-a="fb" data-id="${x.id}" data-s="accepted">Принять</button><button data-a="fb" data-id="${x.id}" data-s="redo">На доработку</button></div></div>`).join(''):'<p class="txt soft">Заданий пока не присылали.</p>';
  }
  C.innerHTML=h;
 }
@@ -1068,6 +1120,7 @@ function upVideo(id,file){
  })).then(path=>api('admin_set_video',{id,path})).then(()=>{hap('ok');toast('Видео загружено');loadAdmin();refresh()}).catch(()=>toast('Не получилось загрузить видео'));
 }
 $('#apC').addEventListener('click',async e=>{
+ const ext=e.target.closest('a[data-ext]');if(ext){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink&&Telegram.WebApp.initData){e.preventDefault();Telegram.WebApp.openLink(ext.href)}}catch(_){}return}
  if(e.target.closest('#asNewBtn')){location.replace('intro.html?as=new'+location.hash);return}
  const il=e.target.closest('[data-il]');if(il){invLevel=il.dataset.il;drawAdmin();return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=+b.dataset.id;
