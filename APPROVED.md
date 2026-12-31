@@ -82,3 +82,7 @@ Old s-tap, s-key, s-swoosh, s-ball are no longer used.
 1. `node --check` on the script and the undefined-function check (every called function must be defined; a missing one stops the whole animation loop).
 2. Diff against 540f2b1 and confirm no item above was removed.
 3. Open the live page in a browser and check the ball keeps bouncing and the screens move.
+
+## Lesson pane (31 Dec, asked by her)
+- Video resumes where she stopped (`keepPlace`, localStorage 'ailas_pos_<id>'); submitting a task no longer reloads the video (`drawTaskBox` redraws only the task part).
+- Task answer: text, «Прикрепить файл» (up to 5, 50 MB each) and «Записать голосовое» (MediaRecorder), files go to private bucket ailas-subs via `sub_upload_url`; mentor panel shows links and plays voice notes inline.
