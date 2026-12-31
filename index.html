@@ -318,7 +318,7 @@ body.noaccess #mic,body.noaccess #bubble{display:none!important}
 .pane .x{flex:none;border:0;background:#f1f0f5;border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px}
 .pane video{width:100%;max-height:56vh;border-radius:18px;background:#000;display:block;margin:6px 0 14px}
 .pane .txt{white-space:pre-wrap;font-size:15.5px;line-height:1.5;color:#2a2a30}
-.pane .att{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pane .att span{font-size:13px;background:#f1eff6;border-radius:10px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;color:#2a2a30}.pane .att a{color:#5b3fd6}.pane .att button{border:0;background:none;font-size:16px;line-height:1;color:#8a8794;padding:0 2px}.pane .chips button.rec{background:#5b3fd6;color:#fff}.pane .soft{color:var(--soft)}
+.pane .att{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pane .att span{font-size:13px;background:#f1eff6;border-radius:10px;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;color:#2a2a30}.pane .att a{color:#5b3fd6}.pane .att button{border:0;background:none;font-size:16px;line-height:1;color:#8a8794;padding:0 2px}.pane .chips button.rec{background:#5b3fd6;color:#fff}.pane .txt.prm{font:13px/1.45 ui-monospace,Menlo,monospace;background:#f4f2f9;border-radius:12px;padding:10px;max-height:220px;overflow:auto}.pane .it img{display:block}.pane .soft{color:var(--soft)}
 .pane h4{font:800 16px "Unbounded",sans-serif;margin:18px 0 6px}
 .pane textarea,.pane input{width:100%;font:16px var(--sys);border:1px solid #dcdae4;border-radius:14px;padding:10px 12px;background:#fff;color:#111;margin-top:8px}
 .pane textarea{min-height:96px;resize:vertical}
@@ -996,6 +996,7 @@ async function openLesson(id){
   const {lesson:l}=await api('lesson',{id});$('#lpT').textContent=l.title;
   let h=l.video?`<video src="${esc(l.video)}" controls playsinline preload="metadata"></video>`:'<p class="txt soft">Видео этого урока скоро появится здесь.</p>';
   if(l.body)h+=`<div class="txt">${esc(l.body)}</div>`;
+  if((l.files||[]).length)h+=`<h4>Материалы к уроку</h4><div class="att">${l.files.map(f=>f.url?`<span><a data-ext="1" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name||'Файл')}</a></span>`:'').join('')}</div>`;
   if(l.task)h+=`<h4>Задание</h4><div class="txt">${esc(l.task)}</div><div id="taskBox"></div>`;
   C.innerHTML=h;
   const v=C.querySelector('video');if(v)keepPlace(v,l.id);
@@ -1089,7 +1090,7 @@ function drawAdmin(){
   h+=`<div class="it"><div class="h"><b>Добавить ученицу по нику</b></div><small>Когда она зайдёт в приложение, доступ откроется сам.</small><input id="invU" placeholder="@ник в Телеграме" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="chips">${['full','pre'].map(l=>`<button data-il="${l}" class="${invLevel===l?'on':''}">${LV[l]}</button>`).join('')}</div><button class="mini" data-a="invite">Добавить</button></div>`;
   if(AD.invites.length)h+=`<div class="sect">Ждут входа</div>`+AD.invites.map(v=>`<div class="it"><div class="h"><b>@${esc(v.username)}</b><small>${LV[v.level]}</small></div><div class="chips"><button data-a="uninvite" data-u="${esc(v.username)}">Убрать</button></div></div>`).join('');
   h+=`<div class="sect">Кто заходил</div>`;
-  h+=AD.students.length?AD.students.map(st=>`<div class="it"><div class="h"><b>${esc([st.first_name,st.last_name].filter(Boolean).join(' ')||'Без имени')}</b><small>${st.username?'@'+esc(st.username):''}</small></div><small>заходила ${fdt(st.last_seen)}</small>${st.is_admin?'<div class="chips"><button class="on">Наставница</button></div>':`<div class="chips">${['none','pre','full','blocked'].map(l=>`<button data-a="lvl" data-id="${st.tg_id}" data-l="${l}" class="${st.level===l?'on':''}">${LV[l]}</button>`).join('')}</div>`}</div>`).join(''):'<p class="txt soft">Пока никто не заходил.</p>';
+  h+=AD.students.length?AD.students.map(st=>`<div class="it"><div class="h"><b>${esc([st.first_name,st.last_name].filter(Boolean).join(' ')||'Без имени')}</b><small>${st.username?'@'+esc(st.username):''}</small></div><small>заходила ${fdt(st.last_seen)}</small>${st.is_admin?'<div class="chips"><button class="on">Наставница</button></div>':`<div class="chips">${['none','pre','full','blocked'].map(l=>`<button data-a="lvl" data-id="${st.tg_id}" data-l="${l}" class="${st.level===l?'on':''}">${LV[l]}</button>`).join('')}</div><div class="chips"><button data-a="pflink" data-id="${st.tg_id}">Портфолио</button></div>`}</div>`).join(''):'<p class="txt soft">Пока никто не заходил.</p>';
  }
  if(AT==='ls'){
   h+='<p class="txt soft" style="font-size:13.5px">«Открыт» значит урок готов и его видят ученицы со своим доступом. Видео до 50 МБ, формат mp4 или mov.</p>';
@@ -1104,7 +1105,7 @@ function drawAdmin(){
  if(AT==='sb'){
   const nm=id=>{const st=AD.students.find(x=>String(x.tg_id)===String(id));return st?([st.first_name,st.last_name].filter(Boolean).join(' ')||'@'+st.username):'Ученица'};
   const lt=id=>{const l=AD.lessons.find(x=>x.id===id);return l?l.title:'Урок'};
-  h+=AD.subs.length?AD.subs.map(x=>`<div class="it"><div class="h"><b>${esc(nm(x.tg_id))}</b><small>${fdt(x.created_at)}</small></div><small>${esc(lt(x.lesson_id))} · ${x.status==='accepted'?'принято':x.status==='redo'?'на доработке':'ждёт проверки'}</small><div class="txt" style="margin-top:6px">${esc(x.answer||'')}</div>${(x.files||[]).length?`<div class="att">${x.files.map(f=>f.url&&(f.type||'').startsWith('audio')?`<audio controls preload="none" src="${esc(f.url)}" style="width:100%"></audio>`:f.url?`<span><a data-ext="1" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(fileLbl(f))} · ${esc(f.name||'')}</a></span>`:`<span>${esc(fileLbl(f))} · ${esc(f.name||'')}</span>`).join('')}</div>`:''}<textarea id="fb${x.id}" placeholder="Ваш ответ ученице">${esc(x.feedback||'')}</textarea><div class="chips"><button data-a="fb" data-id="${x.id}" data-s="accepted">Принять</button><button data-a="fb" data-id="${x.id}" data-s="redo">На доработку</button></div></div>`).join(''):'<p class="txt soft">Заданий пока не присылали.</p>';
+  h+=AD.subs.length?AD.subs.map(x=>`<div class="it"><div class="h"><b>${esc(nm(x.tg_id))}</b><small>${fdt(x.created_at)}</small></div><small>${esc(lt(x.lesson_id))} · ${x.status==='accepted'?'принято':x.status==='redo'?'на доработке':'ждёт проверки'}</small><div class="txt" style="margin-top:6px">${esc(x.answer||'')}</div>${(x.files||[]).length?`<div class="att">${x.files.map(f=>f.url&&(f.type||'').startsWith('audio')?`<audio controls preload="none" src="${esc(f.url)}" style="width:100%"></audio>`:f.url?`<span><a data-ext="1" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(fileLbl(f))} · ${esc(f.name||'')}</a></span>`:`<span>${esc(fileLbl(f))} · ${esc(f.name||'')}</span>`).join('')}</div>`:''}<textarea id="fb${x.id}" placeholder="Ваш ответ ученице">${esc(x.feedback||'')}</textarea><div class="chips"><button data-a="fb" data-id="${x.id}" data-s="accepted">Принять</button><button data-a="fb" data-id="${x.id}" data-s="accepted" data-pf="1">Принять в портфолио</button><button data-a="fb" data-id="${x.id}" data-s="redo">На доработку</button></div>${x.status==='accepted'?`<div class="chips"><button data-a="pf" data-id="${x.id}" data-v="${x.portfolio?0:1}" class="${x.portfolio?'on':''}">${x.portfolio?'В портфолио':'Добавить в портфолио'}</button></div>`:''}</div>`).join(''):'<p class="txt soft">Заданий пока не присылали.</p>';
  }
  C.innerHTML=h;
 }
@@ -1133,10 +1134,55 @@ $('#apC').addEventListener('click',async e=>{
   if(a==='up'){upId=id;fileIn.click();return}
   if(a==='edit'){editId=editId===id?null:id;drawAdmin();return}
   if(a==='save'){await api('admin_lesson',{id,title:$('#eT').value.trim()||undefined,body:$('#eB').value,task:$('#eK').value});editId=null;toast('Сохранено')}
-  if(a==='fb')await api('admin_feedback',{id,status:b.dataset.s,feedback:$('#fb'+id).value});
+  if(a==='fb')await api('admin_feedback',Object.assign({id,status:b.dataset.s,feedback:$('#fb'+id).value},b.dataset.pf?{portfolio:true}:{}));
+  if(a==='pf')await api('admin_portfolio_flag',{id,portfolio:b.dataset.v==='1'});
+  if(a==='pflink'){const {slug}=await api('admin_pf_link',{tg_id:b.dataset.id});openExt(PF_URL+slug);return}
   hap('light');await loadAdmin();refresh();
  }catch(err){toast(err.message==='bad_username'?'Проверьте ник':'Не получилось, попробуйте ещё раз')}
 });
+
+/* ---------- library of materials and my portfolio ---------- */
+const PF_URL='https://mari15mak.github.io/ailas/portfolio.html?s=';
+const CATS=[['guides','Гайды и PDF'],['prompts','Промпты'],['skills','Скиллы'],['plugins','Плагины'],['connectors','Коннекторы и MCP'],['services','Сервисы и ссылки'],['agents','AI агенты и автоматизации']];
+let MATS=[];
+function openExt(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData&&Telegram.WebApp.openLink){Telegram.WebApp.openLink(u);return}}catch(_){}window.open(u,'_blank','noopener')}
+document.addEventListener('click',e=>{const a=e.target.closest('#lpC a[data-ext],#mpC a[data-ext]');if(a){e.preventDefault();openExt(a.href)}});
+async function loadMats(){try{MATS=(await api('materials')).materials||[];if(S.scene===1)buildList()}catch(_){}}
+const _buildListM=buildList;
+buildList=function(){
+ _buildListM();
+ if(!REAL||!ACC)return;
+ const cats=CATS.filter(c=>MATS.some(m=>m.cat===c[0]));
+ let h='';
+ if(cats.length)h+=`<div class="sec"><div class="sech"><b>Полезные материалы</b><small>${MATS.length} в библиотеке</small></div><div class="group lg plate">${cats.map(c=>{const n=MATS.filter(m=>m.cat===c[0]).length;return`<button class="row mrow" data-cat="${c[0]}"><span class="n">${n}</span><span class="t">${c[1]}<span class="tag">открыть</span></span>${ICON.open}</button>`}).join('')}</div></div>`;
+ h+=`<div class="sec"><div class="sech"><b>Моё портфолио</b><small>работы, которые отметила наставница</small></div><div class="group lg plate"><button class="row mrow" data-pf="1"><span class="n">★</span><span class="t">Мои работы<span class="tag">и ссылка для клиентов</span></span>${ICON.open}</button></div></div>`;
+ $('#list').insertAdjacentHTML('beforeend',h);
+};
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.mrow');if(!r)return;e.stopImmediatePropagation();hap('light');if(r.dataset.pf)openPortfolio();else openCat(r.dataset.cat)},true);
+function mPane(){let p=$('#mpane');if(!p){document.body.insertAdjacentHTML('beforeend','<div id="mpane" class="pane" role="dialog" aria-label="Материалы"><div class="ph"><b id="mpT"></b><button class="x" data-close>Закрыть</button></div><div class="pc" id="mpC"></div></div>');p=$('#mpane');p.querySelector('[data-close]').onclick=closeSheets;$('#mpC').addEventListener('click',mClick)}return p}
+function openCat(cat){
+ const p=mPane();const c=CATS.find(x=>x[0]===cat);$('#mpT').textContent=c?c[1]:'Материалы';
+ const items=MATS.filter(m=>m.cat===cat);
+ $('#mpC').innerHTML=items.map(m=>`<div class="it"><div class="h"><b>${esc(m.title)}</b></div>${m.body?`<div class="txt${cat==='prompts'?' prm':''}">${esc(m.body)}</div>`:''}<div class="chips">${m.url&&m.file_path?`<button data-open="${esc(m.url+(m.file_name?'&download='+encodeURIComponent(m.file_name):''))}">Скачать файл</button>`:''}${m.url&&!m.file_path?`<button data-open="${esc(m.url)}">Открыть ссылку</button>`:''}${cat==='prompts'&&m.body?`<button data-copy="${m.id}">Скопировать</button>`:''}</div></div>`).join('')||'<p class="txt soft">Скоро здесь появятся материалы.</p>';
+ openPane(p);
+}
+async function mClick(e){
+ const o=e.target.closest('[data-open]');if(o){openExt(o.dataset.open);return}
+ const c=e.target.closest('[data-copy]');if(c){const m=MATS.find(x=>String(x.id)===c.dataset.copy);if(!m)return;
+  try{await navigator.clipboard.writeText(m.body)}catch(_){const t=document.createElement('textarea');t.value=m.body;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  hap('ok');toast('Промпт скопирован');return}
+ if(e.target.closest('#pfShare')){try{const {slug}=await api('my_portfolio',{share:true});const u=PF_URL+slug;
+  try{await navigator.clipboard.writeText(u)}catch(_){}
+  try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData){Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent('Моё портфолио'));return}}catch(_){}
+  toast('Ссылка скопирована')}catch(_){toast('Не получилось, попробуйте ещё раз')}}
+}
+function workHtml(w){return`<div class="it"><small>${esc(w.section)}</small><div class="h"><b>${esc(w.lesson)}</b></div>${w.answer?`<div class="txt">${esc(w.answer)}</div>`:''}${(w.files||[]).map(f=>{const t=f.type||'';if(!f.url)return'';if(t.startsWith('image'))return`<img src="${esc(f.url)}" alt="" style="width:100%;border-radius:14px;margin-top:8px">`;if(t.startsWith('audio'))return`<audio controls preload="none" src="${esc(f.url)}" style="width:100%;margin-top:8px"></audio>`;if(t.startsWith('video'))return`<video controls playsinline preload="metadata" src="${esc(f.url)}" style="width:100%;border-radius:14px;margin-top:8px"></video>`;return`<div class="att"><span><a data-ext="1" href="${esc(f.url)}">${esc(f.name||'Файл')}</a></span></div>`}).join('')}</div>`}
+async function openPortfolio(){
+ const p=mPane();$('#mpT').textContent='Моё портфолио';$('#mpC').innerHTML='<p class="txt soft">Открываю…</p>';openPane(p);
+ try{const {works}=await api('my_portfolio');
+  $('#mpC').innerHTML=works.length?`<p class="txt soft">Здесь собираются работы, которые наставница отметила для портфолио. Ссылку можно отправить клиенту.</p><button class="mini" id="pfShare">Поделиться ссылкой</button>`+works.map(workHtml).join(''):'<p class="txt soft">Пока здесь пусто. Когда наставница примет задание и отметит его для портфолио, работа появится здесь.</p>';
+ }catch(_){$('#mpC').innerHTML='<p class="txt">Не получилось открыть портфолио.</p>'}
+}
 
 /* ---------- start: ask the server who opened the app ---------- */
 function applyMe(d){
@@ -1150,6 +1196,7 @@ function applyMe(d){
  S.done=Math.min(SUBS.filter(x=>x.status==='accepted').length,6);
  if(ME.name){$('#certName').textContent=cleanName(ME.name)}
  const cn=$('#cert .note');if(cn)cn.style.display='none';
+ if(ACC)loadMats();
 }
 async function refresh(){try{applyMe(await api('me'));if(S.scene===1)buildList();if(S.scene===2)$('#watch').hidden=!(S.pick&&flatOpen().some(o=>o.x.id===S.pick.id));if(S.scene===3){buildMap();fillTask()}}catch(_){}}
 /* first entry without access: the approved preview with Анна's voice, once per Telegram account */

@@ -86,3 +86,9 @@ Old s-tap, s-key, s-swoosh, s-ball are no longer used.
 ## Lesson pane (31 Dec, asked by her)
 - Video resumes where she stopped (`keepPlace`, localStorage 'ailas_pos_<id>'); submitting a task no longer reloads the video (`drawTaskBox` redraws only the task part).
 - Task answer: text, «Прикрепить файл» (up to 5, 50 MB each) and «Записать голосовое» (MediaRecorder), files go to private bucket ailas-subs via `sub_upload_url`; mentor panel shows links and plays voice notes inline.
+
+## Library, lesson files, portfolio (31 Dec, asked by her)
+- Lessons list ends with «Полезные материалы» (categories from table ailas_materials: guides, prompts, skills, plugins, connectors, services, agents; only non-empty shown) and «Моё портфолио». Pane #mpane.
+- Lesson pane shows «Материалы к уроку» from ailas_lessons.files (bucket ailas-files).
+- Mentor: «Принять в портфолио», toggle «В портфолио» on accepted works, «Портфолио» link per student. Public page portfolio.html?s=<slug>.
+- Bottom menu (4 buttons) untouched.
